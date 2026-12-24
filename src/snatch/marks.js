@@ -9,7 +9,7 @@ export class Marks {
   constructor(o) { this.o = o; this.k = 1; this.P = o.traffic.people; this.next = 0; this.reach = REACH; this.list = []; this.angry = []; this.target = null; }
   rnd() { return hash(this.k++ + this.seed, 4409); }
   /** A new run. seed: any number; the same one gives the same street. */
-  reset(seed) { this.seed = seed | 0; this.k = 1; this.next = 0; this.target = null; this.list.length = 0; this.angry.length = 0; this.P.zombies = .4; }
+  reset(seed) { this.seed = seed | 0; this.k = 1; this.next = 0; this.target = null; this.near = false; this.list.length = 0; this.angry.length = 0; this.P.zombies = .4; }
   off() { this.P.zombies = 0; for (const p of this.P.p) p.mark = null; this.target = null; this.list.length = 0; }
   /** Gives somebody a part to play. */
   cast(p, role) {
@@ -27,15 +27,15 @@ export class Marks {
   /** The part for the next one planted. */
   part() { const r = this.rnd(); return r < .3 ? 'tourist' : r < .52 ? 'bro' : r < .66 ? 'local' : r < .7 ? 'influencer' : 'scroller'; }
   /** The first street of a run: a line of people already looking at their phones, both sides, starting a few seconds ahead. */
-  stock(B, fwd) { const S = this.o.streets; let n = 0; for (let d = 14, i = 0; d < 100; d += 11, i++) for (const sd of i < 2 ? [-1, 1] : [i & 1 ? 1 : -1]) { const q = S.nearest(B.x + fwd[0] * d, B.z + fwd[1] * d, 9, 5); if (q && this.plant(q.e, q.s, q.dx * fwd[0] + q.dz * fwd[1] > 0 ? sd : -sd, ['scroller', 'tourist', 'bro', 'scroller', 'local'][n] ?? this.part(), B, 8)) n++; } return n; }
+  stock(B, fwd) { const S = this.o.streets; let n = 0; for (let d = 8.5, i = 0; d < 100; d += 11, i++) for (const sd of i < 2 ? [-1, 1] : [i & 1 ? 1 : -1]) { const q = S.nearest(B.x + fwd[0] * d, B.z + fwd[1] * d, 9, 5); if (q && this.plant(q.e, q.s, q.dx * fwd[0] + q.dz * fwd[1] > 0 ? sd : -sd, ['scroller', 'tourist', 'bro', 'scroller', 'local'][n] ?? this.part(), B, 5)) n++; } return n; }
   /** Keeps enough of them ahead, wherever the rider goes. New ones appear too far off to be noticed. */
   feed(dt, B, fwd) {
-    if ((this.next -= dt) > 0) return; this.next = .2; let ahead = 0; for (const p of this.list) if (p.d0 < 80 && (p.x - B.x) * fwd[0] + (p.z - B.z) * fwd[1] > 6) ahead++;
-    for (let i = 0; i < 5 && ahead < 6; i++) { const a = (this.rnd() - .5) * 1.5, d = 48 + this.rnd() * 40, c = Math.cos(a), s = Math.sin(a), q = this.o.streets.nearest(B.x + (fwd[0] * c - fwd[1] * s) * d, B.z + (fwd[0] * s + fwd[1] * c) * d, 26, 5); if (q && this.plant(q.e, q.s, this.rnd() < .5 ? 1 : -1, this.part(), B, 44)) ahead++; }
+    if ((this.next -= dt) > 0) return; this.next = .2; let ahead = 0; for (const p of this.list) if (p.d0 < 80 && (p.x - B.x) * fwd[0] + (p.z - B.z) * fwd[1] > 6 && this.o.streets.clear(B.x, B.z, p.x, p.z)) ahead++; /* whoever stands round a corner is no use */
+    for (let i = 0; i < 6 && ahead < 6; i++) { const a = (this.rnd() - .5) * (i & 1 ? 1.5 : .25), d = 40 + this.rnd() * 45, c = Math.cos(a), s = Math.sin(a), q = this.o.streets.nearest(B.x + (fwd[0] * c - fwd[1] * s) * d, B.z + (fwd[0] * s + fwd[1] * c) * d, 26, 5); if (q && this.plant(q.e, q.s, this.rnd() < .5 ? 1 : -1, this.part(), B, 36)) ahead++; }
   }
   /** Every step: who is a mark, who looks up, and whom the rider can reach. */
   update(dt, B, bike, live) {
-    const P = this.P, fwd = bike.fwd(), L = this.list; L.length = 0; let best = null, bs = 1e9; this.feed(dt, B, fwd);
+    const P = this.P, fwd = bike.fwd(), L = this.list; L.length = 0; let best = null, bs = 1e9;
     for (const p of P.p) {
       if (p.robbed) continue; const d = p.d0 = Math.hypot(p.x - B.x, p.z - B.z); if (d > 90) continue;
       if (!p.mark) { if (!(p.R === 'phone' || p.L === 'phone') || p.C.tags?.includes('run') || (p.how !== 'bus' && hash(p.n, 77) > .2)) continue; this.cast(p); }
@@ -45,6 +45,7 @@ export class Marks {
       if (!live) continue; const dx = p.x - B.x, dz = p.z - B.z, f = dx * fwd[0] + dz * fwd[1], side = dx * -fwd[1] + dz * fwd[0]; if (f < -1.6 || f > SEE || Math.abs(side) > 9) continue; m.side = side < 0 ? -1 : 1;
       const q = Math.max(0, f) + Math.abs(side) * 1.6 + (d < this.reach ? -20 : 0) + (m.up ? 2.5 : 0) - (p === this.target ? 1.2 : 0); if (q < bs) { bs = q; best = p; }
     }
+    this.feed(dt, B, fwd); // after the count, or nobody would seem to be there
     this.target = best; this.near = !!best && best.d0 < this.reach;
     for (let i = this.angry.length - 1; i >= 0; i--) { const p = this.angry[i]; if (p.gone || (p.temper -= dt) < 0) { p.cross = false; if (!p.gone && p.mode !== 'chase') { p.L = p.s0.L = 'hip'; p.R = p.s0.R = null; } if (p.mode !== 'chase' || p.gone) this.angry.splice(i, 1); } }
   }

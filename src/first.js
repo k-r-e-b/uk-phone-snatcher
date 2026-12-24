@@ -1,10 +1,5 @@
 // The data files the first ride asks for, in order. Written by tools/first.mjs.
 export default [
- "ground.json",
- "buildings.json",
- "streets.json",
- "extras.json",
- "layout.json",
  "tx-asphalt.webp",
  "tx-asphalt-h.webp",
  "tx-paving.webp",
@@ -17,11 +12,16 @@ export default [
  "tx-gravel-h.webp",
  "tx-bark.webp",
  "tx-bark-h.webp",
- "open.json",
+ "ground.json",
+ "buildings.json",
+ "streets.json",
  "wall-brick.webp",
  "wall-stone.webp",
  "wall-wear.webp",
  "m/allies_bench_far.json",
+ "extras.json",
+ "layout.json",
+ "open.json",
  "m/barts_gatehouse_far.json",
  "m/blackfriar_pub_far.json",
  "m/buxton_memorial_far.json",
@@ -110,7 +110,7 @@ export default [
  "hero-play.webp",
  "hero-play-n.webp",
  "hero-hair.webp",
- "sky-morning.webp",
+ "sky-night.webp",
  "shops.webp",
  "riders.webp"
 ];

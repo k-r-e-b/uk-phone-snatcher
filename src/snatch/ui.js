@@ -83,7 +83,7 @@ export class SnatchUI {
   drawTitle({ best = 0, runs = 0 }) {
     const how = this.touch ? [['Left thumb', 'drag to steer'], ['Snatch', 'when it lights up'], ['Boost', 'hold to leg it']] : [['W', 'pedal'], ['A D', 'steer'], ['Shift', 'boost'], ['Space', 'snatch'], ['S', 'brake'], ['P', 'pause']];
     this.q('.sn-title').innerHTML = html`
-      <div class="sn-poster"><p class="met">A Met Police Public Information Game</p><h1>Boris<br>Snatches</h1><p class="look">Look Up, London!</p></div>
+      <div class="sn-poster"><p class="met">A Public Information Game, Sort Of</p><h1>Boris<br>Snatches</h1><p class="look">Look Up, London!</p></div>
       <div class="sn-start">
         <button type="button" class="sn-main" data-a="start">Get on your bike</button>
         <p class="sn-best">${best > 0 ? html`Personal best <b>${money(best)}</b>` : html`No criminal record. <b>Yet.</b>`}</p>
@@ -206,8 +206,8 @@ export class SnatchUI {
     for (const b of this.bubbles) {
       b.left -= dt; if (b.left <= 0) { b.el.remove(); gone = b.dead = true; continue; }
       const q = b.at(); if (!q) { b.el.style.opacity = 0; continue; }
-      const s = clamp(q[2] || 1, .8, 1.3), w = b.w * s / 2, h = b.h * s, x = clamp(q[0], w + 8, Math.max(w + 8, innerWidth - w - 8)); let y = clamp(q[1], h + top, Math.max(h + top, innerHeight - 20));
-      for (const o of done) if (Math.abs(o.x - x) < o.w + w && y > o.y - o.h && y - h < o.y) y = o.y - o.h - 4;   // one above the other
+      const s = clamp(q[2] || 1, .8, 1.3), w = b.w * s / 2, h = b.h * s, x = clamp(q[0], w + 8, Math.max(w + 8, innerWidth - w - 8)); const roof = h + top + (top === 150 && x - w < 230 ? 55 : 0); /* the streak hangs lower on the left */ let y = clamp(q[1], roof, Math.max(roof, innerHeight - 20));
+      for (const o of done) if (Math.abs(o.x - x) < o.w + w && y > o.y - o.h && y - h < o.y) y = o.y - o.h - 4 - h > roof - h ? o.y - o.h - 4 : o.y + h + 4;   // one above the other, or below if the HUD is in the way
       done.push({ x, y, w, h }); b.el.style.opacity = y < h ? 0 : 1; b.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(2)}) translate(-50%,-100%)`;
     }
     if (gone) this.bubbles = this.bubbles.filter(b => !b.dead);

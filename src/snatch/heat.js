@@ -4,9 +4,9 @@ import { hash, clamp, damp, angleTo } from '../data.js';
 import { Fleet } from '../world.js';
 // top: metres a second. grab: how near they must get. turn: radians a second. see: how far they can see you
 export const KIND = {
-  bobby: { model: 'bobby', name: 'PCSO', top: 4.7, grab: 1.7, turn: 6, r: .3, see: 34, max: 4 },
-  bike: { model: 'hire_cyclist', name: 'Police bike', top: 9.6, grab: 1.9, turn: 3.2, r: .35, see: 46, max: 4, siren: .55, color: 0xd8f000 },
-  car: { model: 'police_car', name: 'Area car', top: 12.6, grab: 3.1, turn: 1.9, r: 1, see: 62, max: 3, siren: 1 },
+  bobby: { model: 'bobby', name: 'PCSO', who: 'a PCSO', top: 4.7, grab: 1.7, turn: 6, r: .3, see: 34, max: 4 },
+  bike: { model: 'hire_cyclist', name: 'Police bike', who: 'a police bike', top: 9.2, grab: 1.9, turn: 3.2, r: .35, see: 46, max: 4, siren: .55, color: 0xd8f000 },
+  car: { model: 'police_car', name: 'Area car', who: 'an area car', top: 12.6, grab: 3.1, turn: 1.9, r: 1, see: 62, max: 3, siren: 1 },
 };
 // who is out at each number of stars
 const FORCE = [{}, { bobby: 1 }, { bobby: 2 }, { bobby: 2, bike: 1 }, { bobby: 2, bike: 2, car: 1 }, { bobby: 2, bike: 3, car: 2 }];
@@ -43,7 +43,7 @@ export class Heat {
       if (d < K.grab && open && !u.leave && armed) { grab = Math.max(grab, u.kind === 'bobby' ? (v > 3 ? .25 : .45) : u.kind === 'car' && v > 5 ? .5 : 1); who = u; }
     }
     // being caught takes about a second: long enough to swerve out of
-    if (grab) { this.bust = Math.min(1, this.bust + dt * grab * (v < 3 ? 1.05 : .62)); this.by = who.K.name; if (this.bust >= 1) ev.busted = who.K.name; } else this.bust = Math.max(0, this.bust - dt * .75);
+    if (grab) { this.bust = Math.min(1, this.bust + dt * grab * (v < 3 ? 1.05 : .62)); this.by = who.K.name; if (this.bust >= 1) ev.busted = who.K.who; } else this.bust = Math.max(0, this.bust - dt * .75);
     // laying low
     const dock = v < 2.5 && !!this.o.game.near(B.x, B.z) && this.near > 14; this.hide = dock && this.v >= 1; if (dock && this.v > 0) this.seen = false; if (this.seen) this.calm = 0; else this.calm += dt; const wait = dock ? .4 : 3; if (this.calm > wait && this.v > 0) { const a = this.stars; this.v = Math.max(0, this.v - dt * (dock ? .9 : .2)); if (this.stars < a) ev.cleared = this.stars + 1; } this.cool = this.calm > wait && this.v >= 1 ? 1 - (this.v - Math.floor(this.v)) : 0;
     return ev;
