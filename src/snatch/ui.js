@@ -171,7 +171,7 @@ export class SnatchUI {
     this.set('heat', heat * 100 + cool, () => this.stars.forEach((s, i) => { s.classList.toggle('on', i < heat); s.classList.toggle('cool', i === heat - 1 && cool > 0); s.style.opacity = i === heat - 1 ? 1 - cool * .7 : ''; }));
     this.tag('heat', 'seen', S.seen && heat); this.tag('heat', 'none', !heat);
     this.text('heatword', S.hide ? 'Lying low' : heat && S.seen ? 'They can see you' : cool ? 'Losing them' : heat ? 'Wanted' : 'Not wanted');
-    this.show('streakbox', S.streak > 1); if (S.streak > 1) { this.text('streak', S.mult ? `×${S.mult}` : 'x' + S.streak); this.fill('streakbar', S.streakK); }
+    const run = (S.mult || S.streak) > 1; this.show('streakbox', run); if (run) { this.text('streak', S.mult ? `×${S.mult}` : 'x' + S.streak); this.fill('streakbar', S.streakK); }
     if (this.touch) this.set('ring', Math.round(clamp(S.boost || 0, 0, 1) * 50), v => { this.ring.style.strokeDashoffset = RING * (1 - v / 50); });
     else { this.fill('boost', S.boost); this.text('mph', String(Math.round(S.mph || 0))); }
     this.show('bust', S.bust > 0); if (S.bust > 0) this.fill('bustbar', S.bust);
@@ -201,7 +201,7 @@ export class SnatchUI {
   hush() { for (const b of this.bubbles) if (b.tone === 'thought') b.left = 0; }
   bubble(text, at, ms = 1800, tone = 'shout') {
     if (this.name !== 'ride') return; if (tone === 'thought') this.hush();
-    while (this.bubbles.length >= 5) this.bubbles.shift().el.remove();
+    while (this.bubbles.length >= 2) this.bubbles.shift().el.remove(); // one conversation at a time, and one heckler
     const el = document.createElement('div'), p = document.createElement('p'); el.className = 'sn-say ' + (['shout', 'alert', 'police', 'thought'].includes(tone) ? tone : 'shout'); p.textContent = text; el.append(p); el.style.opacity = 0; this.q('.sn-bubbles').append(el);
     this.bubbles.push({ el, at, tone, left: ms, w: el.offsetWidth, h: el.offsetHeight + 12 });
   }

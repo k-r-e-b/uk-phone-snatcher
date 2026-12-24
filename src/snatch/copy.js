@@ -94,7 +94,7 @@ export function report(R) {
   if (R.seized > 0) rows.push(['Seized as evidence (half)', money(R.seized)]);
   rows.push(['Best yoink streak', R.streak > 1 ? R.streak + ' in a row' : 'None'], ['Time at large', clock(R.secs)], ['Distance fled', R.miles < .1 ? `${Math.round((R.miles || 0) * 1609 / 5) * 5} metres` : `${R.miles.toFixed(1)} miles`], ['Most wanted', helmets(R.stars)]);
   if (R.cctv) rows.push(['CCTV appearances', String(R.cctv)]); if (R.dodged) rows.push(['Victims who looked up', String(R.dodged)]);
-  if (R.biggest) rows.push(['Biggest score', `${R.biggest.name}, ${money(R.biggest.value)}`]);
+  if (R.biggest) rows.push(['Biggest score', `${R.biggest.name}, ${money(R.biggest.value)} with bonuses`]);
   const haul = [...(R.haul || [])].sort((a, b) => b.value - a.value), top = haul.slice(0, 8), rest = haul.slice(8);
   if (rest.length) top.push({ name: 'Assorted others', value: rest.reduce((s, x) => s + x.value, 0), n: rest.reduce((s, x) => s + x.n, 0) });
   const w = seed(R, 'who');

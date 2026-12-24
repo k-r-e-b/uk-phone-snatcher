@@ -167,3 +167,6 @@
 .sn-b.snatch.ready { box-shadow: 0 0 0 5px #fff, 0 0 34px 8px #ff3b52c0 } .sn-prompt:not(.alert) { animation: sn-now .5s infinite alternate ease-in-out } @keyframes sn-now { to { box-shadow: 0 0 0 5px #fff6, 0 0 30px 6px #ff3b52b0 } }
 @media (min-width: 901px) { .sn-start { margin-top: 8px } .sn-best { font-size: 23px } .sn-satire { font-size: 16px !important; opacity: 1 !important } }
 @media (prefers-reduced-motion: reduce) { .sn-prompt:not(.alert) { animation: none } }
+@media (max-width: 560px) and (orientation: portrait) { .touch .sn-target { max-width: 220px; gap: 7px } .touch .sn-target em { white-space: nowrap; font-size: 12px } .touch .sn-target strong { font-size: 20px } }
+@media (min-width: 901px) { .sn-start nav { flex-wrap: nowrap; white-space: nowrap; width: max-content; gap: 0 16px } }
+.sn-heat, .sn-heat.none { background: #0f1115e6; opacity: 1 }
