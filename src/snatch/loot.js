@@ -11,7 +11,7 @@ export const ROLES = {
 };
 /** What goes on in a head that is looking down. */
 export const THOUGHTS = {
-  scroller: ['just one more reel…', 'ooh, a capybara', 'typing… typing…', 'who’s Karen’s new bloke?', 'low battery. bit like me'],
+  scroller: ['just one more reel…', 'ooh, a capybara', 'he’s typing. he’s stopped typing', 'who’s Karen’s new bloke?', 'low battery. bit like me'],
   bus: ['due… due… due…', '38: 2 min. liar', 'could’ve walked it'], zebra: ['day 401 of Spanish', 'they’ll stop. probably', 'el gato bebe leche'],
   tourist: ['is that the Big Ben?', 'this is Paris, yes?', 'map says I’m in the river'], bro: ['just replying-all…', 'circling back…', 'crypto’s only resting', 'let’s park that'],
   local: ['nearly home. eyes up', 'not again. not this year'], influencer: ['say hi to chat!', '41k and no cyclists'],

@@ -171,4 +171,13 @@
 @media (min-width: 901px) { .sn-start nav { flex-wrap: nowrap; white-space: nowrap; width: max-content; gap: 0 16px } }
 .sn-heat, .sn-heat.none { background: #0f1115e6; opacity: 1 }
 /* praise goes to the empty strip at the foot of the picture, or it would hide the phone in the air */
-@media (min-width: 1000px) and (min-height: 561px) { .sn:not(.touch) .sn-banner.good { top: auto; bottom: 14px } .sn:not(.touch) .sn-banner.good b { font-size: clamp(30px, 3.3vw, 46px) } .sn-prompt { bottom: 15.5% } }
+@media (min-width: 1000px) and (min-height: 561px) { .sn:not(.touch) .sn-banner.good { top: auto; bottom: 14px; left: 96px } .sn:not(.touch) .sn-banner.good > div { max-width: 420px } .sn:not(.touch) .sn-banner.good b { font-size: clamp(30px, 3.3vw, 46px) } .sn-prompt { bottom: 15.5% } }
+/* a bubble beside a head: its tail points sideways */
+.sn-say.right p::after { left: -9px; bottom: auto; top: 50%; border-width: 0 0 3px 3px; transform: translateY(-50%) rotate(45deg) skew(12deg, 12deg) } .sn-say.left p::after { left: auto; right: -9px; bottom: auto; top: 50%; border-width: 3px 3px 0 0; transform: translateY(-50%) rotate(45deg) skew(12deg, 12deg) }
+.sn-say.thought.right p::after { border-width: 2px; left: -14px; transform: translateY(-50%) } .sn-say.thought.left p::after { border-width: 2px; right: -14px; transform: translateY(-50%) }
+.stamp { font-size: 42px; border-width: 6px; opacity: .88 } .stamp.away { font-size: 34px }
+/* a low desktop window: the whole front page fits above the buttons */
+@media (min-width: 901px) and (max-height: 820px) {
+  .sn-paper { display: flex; flex-direction: column; align-self: start } .sn-paper .cols, .sn-paper footer { order: 2 } .sn-paper .pb { order: 1; align-self: flex-end; margin: -65px 12px 28px 0; font-size: 19px }
+  .sn-spread > .sn-paper { padding: 12px 22px 12px } .sn-paper h1 { font-size: clamp(42px, 4.1vw, 54px); margin: 10px 0 8px } .sn-paper h1.short { font-size: clamp(64px, 7.4vw, 96px) } .sn-paper h2 { font-size: 18px } .sn-sum { margin: 10px 0; padding: 7px 14px 5px } .sn-paper .cols { font-size: 15px; line-height: 1.33 } .cols p { margin-bottom: 7px } .sn-paper footer { margin-top: 2px; font-size: 13px }
+}

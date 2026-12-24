@@ -102,12 +102,12 @@ export class SnatchUI {
       <p class="tip">${tip({ phones })}</p></div>`.raw;
   }
   drawEnd(R) {
-    this.R = R; const r = report(R), best = R.isBest && R.cash > 0;
+    this.R = R; const r = report(R), best = R.isBest && R.cash > 0, head = String(headline(R));
     this.q('.sn-end').innerHTML = html`<div class="sn-scroll" tabindex="-1"><div class="sn-spread">
       <article class="sn-paper">
         <header><small>Late edition</small><b>The Evening Substandard</b><small>Price: your attention</small></header>
         ${best ? html`<p class="pb">New personal best</p>` : ''}
-        <h1>${headline(R)}</h1><h2>${strap(R)}</h2>
+        <h1 class="${head.length < 32 ? 'short' : ''}">${head}</h1><h2>${strap(R)}</h2>
         <div class="sn-sum"><b>${money(R.cash)}</b><span>${count(R.phones, 'phone')}<br>${best ? 'Your finest work' : 'Best: ' + money(R.best)}</span></div>
         <div class="cols">${story(R).map(p => html`<p>${p}</p>`)}</div>
         <footer><b>Also inside</b>${inside(R).map(t => html`<span>${t}</span>`)}</footer>
@@ -210,7 +210,10 @@ export class SnatchUI {
     for (const b of this.bubbles) {
       b.left -= dt; if (b.left <= 0) { b.el.remove(); gone = b.dead = true; continue; }
       const q = b.at(); if (!q) { b.el.style.opacity = 0; continue; }
-      const s = clamp(q[2] || 1, .8, 1.3), w = b.w * s / 2, h = b.h * s, x = clamp(q[0], w + 8, Math.max(w + 8, innerWidth - w - 8)); const roof = h + top + (top === 150 ? this.touch ? 78 : x - w < 230 ? 55 : 0 : x - w < 170 ? 60 : 0); /* the streak hangs lower on the left, and on a tall phone the price beside it */ let y = clamp(q[1], roof, Math.max(roof, innerHeight - 20));
+      const s = clamp(q[2] || 1, .8, 1.3), w = b.w * s / 2, h = b.h * s, gap = w + 34 * s + 8, room = d => d > 0 ? q[0] + gap + w < innerWidth - 8 : q[0] - gap - w > 8;
+      // Beside the head and away from the rider, so the mark's sign and the flying phone stay in sight. With no room there: a thought goes to the other side, a shout goes over the head
+      let side = b.tone === 'thought' || b.tone === 'shout' ? b.side || (q[0] > innerWidth / 2 ? 1 : -1) : 0; if (side && !room(side)) side = b.tone === 'thought' && room(-side) ? -side : 0; if (side) b.side = side; if (side !== b.was) { b.was = side; b.el.classList.toggle('right', side > 0); b.el.classList.toggle('left', side < 0); }
+      const x = clamp(q[0] + side * gap, w + 8, Math.max(w + 8, innerWidth - w - 8)); const roof = h + top + (top === 150 ? this.touch ? 78 : x - w < 230 ? 55 : 0 : x - w < 170 ? 60 : 0); /* the streak hangs lower on the left, and on a tall phone the price beside it */ let y = clamp(q[1] + (side ? h * (b.tone === 'thought' ? .95 : .5) : 0), roof, Math.max(roof, innerHeight - 20));
       for (const o of done) if (Math.abs(o.x - x) < o.w + w && y > o.y - o.h && y - h < o.y) y = o.y - o.h - 4 - h > roof - h ? o.y - o.h - 4 : o.y + h + 4;   // one above the other, or below if the HUD is in the way
       done.push({ x, y, w, h }); b.el.style.opacity = y < h ? 0 : 1; b.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(2)}) translate(-50%,-100%)`;
     }
