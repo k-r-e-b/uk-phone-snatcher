@@ -25,13 +25,13 @@ H.menu(tab)          // opens the original panel over everything: 'about' (credi
 H.classic()          // the original Boris Bikes ride
 ui.screen(name, data)  // 'none' | 'title' {best, runs} | 'ride' | 'pause' {phones, cash, music} | 'end' R
 ui.frame(S)          // every frame on 'ride'. Must be cheap: only touch the DOM when a shown value changed
-// S = { t, cash, bag, phones, heat 0..5, cool 0..1 (how near the next star is to dropping), seen: bool (police can see you), streak, streakK 0..1 (time left on it), boost 0..1, bust 0..1 (being nicked), mph,
+// S = { t, cash, bag, phones, heat 0..5, cool 0..1 (how near the next star is to dropping), seen: bool (police can see you), streak, mult 1..5 (what it multiplies by), streakK 0..1 (time left on it), boost 0..1, bust 0..1 (being nicked), mph,
 //       target: null | { name, role, value, alert: bool, inReach: bool }, fence: null | { turn: radians (0 is straight on, right is positive), dist: metres }, hide: bool }
 ui.banner(big, small, kind)      // kind: 'good' | 'bad' | 'police' | 'info'. One at a time, new replaces old
 ui.loot({ name, value, mult, x, y })   // price popup that rises from screen point x, y
 ui.bubble(text, at, ms, tone)    // speech bubble. at() -> [x, y, scale] in CSS pixels, or null when out of sight; asked every frame from ui.frame. tone: 'shout' | 'alert' | 'police'
 ui.flash(kind)                   // 'cctv' (white flash and a CCTV frame with a time stamp) | 'busted' (blue and red)
-// R, the end of a run = { busted: bool, by: string|null, cash, seized, phones, streak, secs, miles, stars (most heat), cctv, dodged, biggest: {name, value}|null, haul: [{ name, value, n }], street, quotes: [string], best, isBest: bool }
+// R, the end of a run = { busted: bool, by: string|null, cash, seized, phones, streak, secs, miles, stars (most heat), cctv, dodged, biggest: {name, value}|null, haul: [{ name, value (of all n), n }], street, quotes: [string], best, isBest: bool }
 ```
 
 ## Contract: sound

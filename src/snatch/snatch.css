@@ -143,3 +143,5 @@
   .sn-clock.late, .sn-heat i, .sn-heat svg, .sn-b, .sn-say p, .sn-end, .sn-flash .white, .sn-flash .red { animation: none !important }
   .sn-banner > div { animation: none } .sn-loots p { animation: none; transform: translate(-50%, -18px) } .sn-flash .blue { animation: none; opacity: .35 }
 }
+/* shorter windows on a computer: the poster gives way so that nothing falls off the bottom */
+@media (min-width: 901px) and (max-height: 760px) { .sn-title { gap: 18px; padding-top: 14px; padding-bottom: 14px } .sn-poster h1 { font-size: min(124px, 15vh) } .sn-poster .met { font-size: 15px; padding: 8px 11px } .sn-poster .look { font-size: 30px } .sn-start { width: 400px } .sn-start .sn-main { height: 66px; font-size: 33px } }

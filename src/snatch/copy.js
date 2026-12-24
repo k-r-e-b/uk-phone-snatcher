@@ -17,19 +17,19 @@ const where = R => R.street || 'Central London';
 export function kind(R) {
   if (!R.phones) return R.busted ? 'clumsy' : 'idle';
   if (R.busted) return 'busted';
-  return R.cash >= 10000 || R.phones >= 20 ? 'huge' : R.phones <= 2 ? 'tiny' : 'fair';
+  return R.cash >= 40000 || R.phones >= 35 ? 'huge' : R.phones <= 2 ? 'tiny' : 'fair';
 }
 
 export const RANKS = [
   [0, 'Oyster Card Amateur', 'Tapped in. Achieved little. Tapped out.'],
-  [400, 'Pavement Nuisance', 'Subject of one stern letter to the council.'],
-  [1200, 'Bus Lane Bandit', 'Known to the 38. Feared by the 73.'],
-  [2500, 'Two-Wheeled Tea Leaf', 'Has a nickname. Did not choose it.'],
-  [4500, 'Amber Gambler', 'Regards red as a suggestion.'],
-  [7000, 'Cycle Superhighwayman', 'Stand and deliver. Then unlock it, please.'],
-  [10000, 'The Artful Docker', 'Always returns the bike. Only the bike.'],
-  [15000, 'Scourge of the Contactless', 'The City now pays in coins.'],
-  [22000, 'Zone 1 Legend', 'Blue plaque pending. Handcuffs also pending.'],
+  [1000, 'Pavement Nuisance', 'Subject of one stern letter to the council.'],
+  [4000, 'Bus Lane Bandit', 'Known to the 38. Feared by the 73.'],
+  [9000, 'Two-Wheeled Tea Leaf', 'Has a nickname. Did not choose it.'],
+  [16000, 'Amber Gambler', 'Regards red as a suggestion.'],
+  [26000, 'Cycle Superhighwayman', 'Stand and deliver. Then unlock it, please.'],
+  [40000, 'The Artful Docker', 'Always returns the bike. Only the bike.'],
+  [60000, 'Scourge of the Contactless', 'The City now pays in coins.'],
+  [90000, 'Zone 1 Legend', 'Blue plaque pending. Handcuffs also pending.'],
 ];
 export function rank(R) {
   let i = 0; while (i + 1 < RANKS.length && (R.cash || 0) >= RANKS[i + 1][0]) i++;

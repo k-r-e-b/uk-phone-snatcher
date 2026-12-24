@@ -170,7 +170,7 @@ export class SnatchUI {
     this.set('heat', heat * 100 + cool, () => this.stars.forEach((s, i) => { s.classList.toggle('on', i < heat); s.classList.toggle('cool', i === heat - 1 && cool > 0); s.style.opacity = i === heat - 1 ? 1 - cool * .7 : ''; }));
     this.tag('heat', 'seen', S.seen && heat); this.tag('heat', 'none', !heat);
     this.text('heatword', S.hide ? 'Lying low' : heat && S.seen ? 'They can see you' : cool ? 'Losing them' : heat ? 'Wanted' : 'Not wanted');
-    this.show('streakbox', S.streak > 1); if (S.streak > 1) { this.text('streak', 'x' + S.streak); this.fill('streakbar', S.streakK); }
+    this.show('streakbox', S.streak > 1); if (S.streak > 1) { this.text('streak', S.mult ? `×${S.mult}` : 'x' + S.streak); this.fill('streakbar', S.streakK); }
     if (this.touch) this.set('ring', Math.round(clamp(S.boost || 0, 0, 1) * 50), v => { this.ring.style.strokeDashoffset = RING * (1 - v / 50); });
     else { this.fill('boost', S.boost); this.text('mph', String(Math.round(S.mph || 0))); }
     this.show('bust', S.bust > 0); if (S.bust > 0) this.fill('bustbar', S.bust);

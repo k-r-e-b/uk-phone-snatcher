@@ -27,18 +27,18 @@ export class Marks {
   /** The part for the next one planted. */
   part() { const r = this.rnd(); return r < .3 ? 'tourist' : r < .52 ? 'bro' : r < .66 ? 'local' : r < .7 ? 'influencer' : 'scroller'; }
   /** The first street of a run: a line of people already looking at their phones, both sides, starting a few seconds ahead. */
-  stock(B, fwd) { const S = this.o.streets; let n = 0; for (let d = 14, i = 0; d < 95; d += 8, i++) for (const sd of i < 2 ? [-1, 1] : [i & 1 ? 1 : -1]) { const q = S.nearest(B.x + fwd[0] * d, B.z + fwd[1] * d, 9, 5); if (q && this.plant(q.e, q.s, q.dx * fwd[0] + q.dz * fwd[1] > 0 ? sd : -sd, ['scroller', 'tourist', 'bro', 'scroller', 'local'][n] ?? this.part(), B, 8)) n++; } return n; }
+  stock(B, fwd) { const S = this.o.streets; let n = 0; for (let d = 14, i = 0; d < 100; d += 11, i++) for (const sd of i < 2 ? [-1, 1] : [i & 1 ? 1 : -1]) { const q = S.nearest(B.x + fwd[0] * d, B.z + fwd[1] * d, 9, 5); if (q && this.plant(q.e, q.s, q.dx * fwd[0] + q.dz * fwd[1] > 0 ? sd : -sd, ['scroller', 'tourist', 'bro', 'scroller', 'local'][n] ?? this.part(), B, 8)) n++; } return n; }
   /** Keeps enough of them ahead, wherever the rider goes. New ones appear too far off to be noticed. */
   feed(dt, B, fwd) {
     if ((this.next -= dt) > 0) return; this.next = .2; let ahead = 0; for (const p of this.list) if (p.d0 < 80 && (p.x - B.x) * fwd[0] + (p.z - B.z) * fwd[1] > 6) ahead++;
-    for (let i = 0; i < 5 && ahead < 7; i++) { const a = (this.rnd() - .5) * 1.5, d = 48 + this.rnd() * 40, c = Math.cos(a), s = Math.sin(a), q = this.o.streets.nearest(B.x + (fwd[0] * c - fwd[1] * s) * d, B.z + (fwd[0] * s + fwd[1] * c) * d, 26, 5); if (q && this.plant(q.e, q.s, this.rnd() < .5 ? 1 : -1, this.part(), B, 44)) ahead++; }
+    for (let i = 0; i < 5 && ahead < 6; i++) { const a = (this.rnd() - .5) * 1.5, d = 48 + this.rnd() * 40, c = Math.cos(a), s = Math.sin(a), q = this.o.streets.nearest(B.x + (fwd[0] * c - fwd[1] * s) * d, B.z + (fwd[0] * s + fwd[1] * c) * d, 26, 5); if (q && this.plant(q.e, q.s, this.rnd() < .5 ? 1 : -1, this.part(), B, 44)) ahead++; }
   }
   /** Every step: who is a mark, who looks up, and whom the rider can reach. */
   update(dt, B, bike, live) {
     const P = this.P, fwd = bike.fwd(), L = this.list; L.length = 0; let best = null, bs = 1e9; this.feed(dt, B, fwd);
     for (const p of P.p) {
       if (p.robbed) continue; const d = p.d0 = Math.hypot(p.x - B.x, p.z - B.z); if (d > 90) continue;
-      if (!p.mark) { if (!(p.R === 'phone' || p.L === 'phone') || p.C.tags?.includes('run') || (p.how !== 'bus' && hash(p.n, 77) > .3)) continue; this.cast(p); }
+      if (!p.mark) { if (!(p.R === 'phone' || p.L === 'phone') || p.C.tags?.includes('run') || (p.how !== 'bus' && hash(p.n, 77) > .2)) continue; this.cast(p); }
       const m = p.mark; L.push(p); if (d > 45) continue;
       // locals look up now and then; everybody else only when something is loud
       m.t += dt; const wary = m.role === 'local'; if (wary) { if (m.t > m.turn) { m.t = 0; m.up = !m.up; m.turn = m.up ? 1.1 + this.rnd() * .9 : 1.9 + this.rnd() * 2; } } else m.up = false; if (P.t > p.heed && P.t < p.stop) m.up = true; if (m.spook > 0) { m.spook -= dt; m.up = true; }
