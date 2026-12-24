@@ -208,7 +208,7 @@ export class SnatchUI {
     for (const b of this.bubbles) {
       b.left -= dt; if (b.left <= 0) { b.el.remove(); gone = b.dead = true; continue; }
       const q = b.at(); if (!q) { b.el.style.opacity = 0; continue; }
-      const s = clamp(q[2] || 1, .8, 1.3), w = b.w * s / 2, h = b.h * s, x = clamp(q[0], w + 8, Math.max(w + 8, innerWidth - w - 8)); const roof = h + top + (top === 150 && x - w < 230 ? 55 : 0); /* the streak hangs lower on the left */ let y = clamp(q[1], roof, Math.max(roof, innerHeight - 20));
+      const s = clamp(q[2] || 1, .8, 1.3), w = b.w * s / 2, h = b.h * s, x = clamp(q[0], w + 8, Math.max(w + 8, innerWidth - w - 8)); const roof = h + top + (top === 150 ? this.touch ? 78 : x - w < 230 ? 55 : 0 : x - w < 170 ? 60 : 0); /* the streak hangs lower on the left, and on a tall phone the price beside it */ let y = clamp(q[1], roof, Math.max(roof, innerHeight - 20));
       for (const o of done) if (Math.abs(o.x - x) < o.w + w && y > o.y - o.h && y - h < o.y) y = o.y - o.h - 4 - h > roof - h ? o.y - o.h - 4 : o.y + h + 4;   // one above the other, or below if the HUD is in the way
       done.push({ x, y, w, h }); b.el.style.opacity = y < h ? 0 : 1; b.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(2)}) translate(-50%,-100%)`;
     }
