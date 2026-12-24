@@ -170,3 +170,5 @@
 @media (max-width: 560px) and (orientation: portrait) { .touch .sn-target { max-width: 220px; gap: 7px } .touch .sn-target em { white-space: nowrap; font-size: 12px } .touch .sn-target strong { font-size: 20px } }
 @media (min-width: 901px) { .sn-start nav { flex-wrap: nowrap; white-space: nowrap; width: max-content; gap: 0 16px } }
 .sn-heat, .sn-heat.none { background: #0f1115e6; opacity: 1 }
+/* praise goes to the empty strip at the foot of the picture, or it would hide the phone in the air */
+@media (min-width: 1000px) and (min-height: 561px) { .sn:not(.touch) .sn-banner.good { top: auto; bottom: 14px } .sn:not(.touch) .sn-banner.good b { font-size: clamp(30px, 3.3vw, 46px) } .sn-prompt { bottom: 15.5% } }
