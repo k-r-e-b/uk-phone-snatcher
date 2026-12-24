@@ -26,10 +26,10 @@ H.classic()          // the original Boris Bikes ride
 ui.screen(name, data)  // 'none' | 'title' {best, runs} | 'ride' | 'pause' {phones, cash, music} | 'end' R
 ui.frame(S)          // every frame on 'ride'. Must be cheap: only touch the DOM when a shown value changed
 // S = { t, cash, bag, phones, heat 0..5, cool 0..1 (how near the next star is to dropping), seen: bool (police can see you), streak, mult 1..5 (what it multiplies by), streakK 0..1 (time left on it), boost 0..1, bust 0..1 (being nicked), mph,
-//       target: null | { name, role, value, alert: bool, inReach: bool }, fence: null | { turn: radians (0 is straight on, right is positive), dist: metres }, hide: bool }
+//       target: null | { name, role, value, alert: bool, inReach: bool }, fence: null | { turn: radians (0 is straight on, right is positive), dist: metres }, hide: bool, rush 0..1 (speed lines at the edges) }
 ui.banner(big, small, kind)      // kind: 'good' | 'bad' | 'police' | 'info'. One at a time, new replaces old
 ui.loot({ name, value, mult, x, y })   // price popup that rises from screen point x, y
-ui.bubble(text, at, ms, tone)    // speech bubble. at() -> [x, y, scale] in CSS pixels, or null when out of sight; asked every frame from ui.frame. tone: 'shout' | 'alert' | 'police'
+ui.bubble(text, at, ms, tone)    // speech bubble. at() -> [x, y, scale] in CSS pixels, or null when out of sight; asked every frame from ui.frame. tone: 'shout' | 'alert' | 'police' | 'thought'
 ui.flash(kind)                   // 'cctv' (white flash and a CCTV frame with a time stamp) | 'busted' (blue and red)
 // R, the end of a run = { busted: bool, by: string|null, cash, seized, phones, streak, secs, miles, stars (most heat), cctv, dodged, biggest: {name, value}|null, haul: [{ name, value (of all n), n }], street, quotes: [string], best, isBest: bool }
 ```
@@ -45,3 +45,14 @@ s.update(dt, { heat, siren 0..1 (nearness of the nearest unit that has one), pan
 s.music(on) -> bool
 s.volume(v)
 ```
+
+## Rules worth knowing before changing a number
+
+- **Marks.** `Marks.feed` keeps about six in clear view ahead. It must run after the list has been counted, or it counts nobody and fills the crowd up. Teenagers, old people, mums and dads are never marks (`SPARED`).
+- **Heat.** Each theft adds part of a star (`ROLES[role].heat`). For five seconds after a new star more thefts count for less. No police in the first nine seconds. A PCSO runs out of puff every few seconds.
+- **Money.** Streaks of 3, 7, 12 and 20 give ×2 to ×5. Over 23 mph a phone is worth a quarter more, and so is a bag sold at Unlocking 4 U. Being nicked costs half of what was not sold.
+- **Screens held upright.** `B.away` and `B.wide` (used in `src/feel.js`) move the camera back and open the view; `peek` turns it a little to the mark at the kerb.
+
+## Working on it without a graphics card
+
+Loading takes over a minute, so keep one game open: `node tools/live.mjs serve`, then `node tools/live.mjs run script.js out.png`. Files in `src/snatch/` can be swapped in with `import('/hot/<n>/src/snatch/index.js')`. `tools/snatch-bot.js` plays the game (`BOTS.play(seconds)`), and `BOTS.blind(true)` stops all drawing for long measurements. One such browser needs about 6 GB of memory: one at a time on a 16 GB computer.

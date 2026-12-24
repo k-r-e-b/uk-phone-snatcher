@@ -197,11 +197,13 @@ export class SnatchUI {
     d.innerHTML = html`<p><b>+${money(value)}</b>${mult > 1 ? html`<em>x${mult}</em>` : ''}<span>${name}</span></p>`.raw;
     d.style.left = clamp(x, 100, Math.max(100, innerWidth - 100)) + 'px'; d.style.top = clamp(y, top, Math.max(top, innerHeight - 40)) + 'px'; box.append(d); setTimeout(() => d.remove(), 1500);
   }
+  /** Whatever anybody was thinking, they have stopped. */
+  hush() { for (const b of this.bubbles) if (b.tone === 'thought') b.left = 0; }
   bubble(text, at, ms = 1800, tone = 'shout') {
-    if (this.name !== 'ride') return;
+    if (this.name !== 'ride') return; if (tone === 'thought') this.hush();
     while (this.bubbles.length >= 5) this.bubbles.shift().el.remove();
     const el = document.createElement('div'), p = document.createElement('p'); el.className = 'sn-say ' + (['shout', 'alert', 'police', 'thought'].includes(tone) ? tone : 'shout'); p.textContent = text; el.append(p); el.style.opacity = 0; this.q('.sn-bubbles').append(el);
-    this.bubbles.push({ el, at, left: ms, w: el.offsetWidth, h: el.offsetHeight + 12 });
+    this.bubbles.push({ el, at, tone, left: ms, w: el.offsetWidth, h: el.offsetHeight + 12 });
   }
   place(dt) {
     if (!this.bubbles.length) return; const done = [], top = innerHeight > 560 ? 150 : 90; let gone = false;   // below the HUD

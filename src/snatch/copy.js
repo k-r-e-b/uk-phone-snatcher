@@ -91,8 +91,8 @@ const FATE = ['Informed. Unable to reply.', 'Has met the neighbours.', 'Navigati
 export function report(R) {
   const k = kind(R), rk = rank(R), h = seed(R, 'ref');
   const rows = [['Phones taken', String(R.phones || 0)], ['Proceeds kept', money(R.cash)]];
-  if (R.seized > 0) rows.push(['Seized as evidence', money(R.seized)]);
-  rows.push(['Best yoink streak', R.streak > 1 ? R.streak + ' in a row' : 'None'], ['Time at large', clock(R.secs)], ['Distance fled', `${(R.miles || 0).toFixed(1)} miles`], ['Most wanted', helmets(R.stars)]);
+  if (R.seized > 0) rows.push(['Seized as evidence (half)', money(R.seized)]);
+  rows.push(['Best yoink streak', R.streak > 1 ? R.streak + ' in a row' : 'None'], ['Time at large', clock(R.secs)], ['Distance fled', R.miles < .1 ? `${Math.round((R.miles || 0) * 1609 / 5) * 5} metres` : `${R.miles.toFixed(1)} miles`], ['Most wanted', helmets(R.stars)]);
   if (R.cctv) rows.push(['CCTV appearances', String(R.cctv)]); if (R.dodged) rows.push(['Victims who looked up', String(R.dodged)]);
   if (R.biggest) rows.push(['Biggest score', `${R.biggest.name}, ${money(R.biggest.value)}`]);
   const haul = [...(R.haul || [])].sort((a, b) => b.value - a.value), top = haul.slice(0, 8), rest = haul.slice(8);
