@@ -40,8 +40,8 @@
 .sn-clock.late { background: var(--red); color: #fff; border-color: #fff; outline-color: var(--red); animation: sn-beat 1s infinite }
 .sn-fence { display: flex; align-items: center; gap: 10px; background: #0f7a55; padding: 6px 14px 6px 10px; white-space: nowrap; line-height: 1.1 } .sn-fence i { width: 26px; height: 26px; display: block } .sn-fence svg { width: 100%; height: 100%; display: block; fill: var(--gold) } .sn-fence b { display: block; font: 700 16px/1.1 var(--nar); text-transform: uppercase } .sn-fence em { font-size: 16px; font-weight: 700 }
 .sn-pause { right: 20px; top: 20px; width: 48px; height: 48px; border-radius: 50%; background: var(--dark); display: flex; align-items: center; justify-content: center; gap: 5px } .sn-pause i { width: 5px; height: 18px; background: #fff }
-.sn-heat { right: 80px; top: 20px; background: var(--dark); padding: 7px 12px 8px; text-align: right } .sn-heat > div { display: flex; gap: 4px } .sn-heat small { font-weight: 700 }
-.sn-heat i { width: 30px; height: 30px } .sn-heat svg { width: 100%; height: 100%; display: block; fill: #fff4 } .sn-heat .badge { fill: #0000 }
+.sn-heat { right: 80px; top: 20px; background: #0f1115e0; padding: 7px 12px 8px; text-align: right } .sn-heat > div { display: flex; gap: 4px } .sn-heat small { font-weight: 700 }
+.sn-heat i { width: 30px; height: 30px } .sn-heat svg { width: 100%; height: 100%; display: block; fill: #ffffff80 } .sn-heat .badge { fill: #0000 }
 .sn-heat i.on svg { fill: #6ea2ff } .sn-heat i.on .badge { fill: #fff } .sn-heat i.cool svg { animation: sn-blink .8s infinite }
 .sn-heat.seen { background: var(--blue) } .sn-heat.seen i.on { animation: sn-beat .7s infinite } .sn-heat.none { opacity: .75 }
 .sn-ride { right: 26px; bottom: 22px; width: 190px; text-align: right; text-shadow: 0 2px 8px #000a } .sn-mph { font-weight: 700; font-size: 19px } .sn-mph b { font-size: 56px; line-height: 1 } .sn-boost { margin-top: 6px } .sn-boost u { background: var(--gold) } .sn-boost small { text-align: left }
@@ -149,3 +149,17 @@
 /* held upright: the price tag goes up beside the streak, off the rider */
 @media (max-width: 560px) and (orientation: portrait) { .touch .sn-target { bottom: auto; top: calc(var(--t) + 142px); max-width: 216px; padding: 6px 9px; gap: 8px; border-left-width: 5px } .touch .sn-target b { font-size: 15px } .touch .sn-target em { font-size: 13px } .touch .sn-target strong { font-size: 22px } }
 .sn-target span { min-width: 0; flex: 1 1 auto } .sn-target strong { flex: none }
+@media (max-width: 380px) and (orientation: portrait) { .touch .sn-target { top: calc(var(--t) + 200px) } }
+/* speed at the edges of the picture */
+.sn-rush { position: absolute; inset: -2%; opacity: 0; transition: opacity .18s; background: repeating-conic-gradient(from 0deg at 50% 46%, #fff0 0 2.6deg, #ffffff70 3deg 3.5deg, #fff0 4deg 7.3deg, #ffffff48 7.6deg 8deg, #fff0 8.4deg 11deg); -webkit-mask-image: radial-gradient(ellipse at 50% 46%, #0000 52%, #000 92%); mask-image: radial-gradient(ellipse at 50% 46%, #0000 52%, #000 92%) }
+.sn:has(.sn-hud[hidden]) .sn-rush { display: none }
+/* what they are thinking, if that is the word */
+.sn-say.thought p { font: italic 600 17px/1.15 Cabin, sans-serif; border-width: 2px; border-radius: 22px; background: #fffffff0; padding: 6px 13px } .sn-say.thought p::after { width: 9px; height: 9px; border-width: 2px; border-radius: 50%; bottom: -13px; transform: translateX(-9px) }
+.sn-banner.good b { font-size: clamp(27px, 3.4vw, 43px) } .sn-banner.good > div { padding: 7px 18px 8px } .sn-banner.good span { font-size: 16px; margin-top: 2px } .sn:not(.touch) .sn-banner.good { top: 19% }
+.sn-loots b, .sn-loots span { paint-order: stroke fill; -webkit-text-stroke: 5px #101010 } .sn-loots span { -webkit-text-stroke-width: 4px }
+.sus { position: relative } .stamp { position: absolute; right: -2px; top: 6px; font: 700 38px/1 var(--nar); text-transform: uppercase; color: #c8102e; border: 5px solid; padding: 5px 11px 3px; transform: rotate(9deg); opacity: .82; animation: sn-stamp .35s .45s both cubic-bezier(.2, 1.5, .5, 1) } .stamp.away { color: #0b6646 }
+@keyframes sn-stamp { from { transform: rotate(-14deg) scale(1.7); opacity: 0 } }
+.sn-bar { position: relative } .sn-bar::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 30px; pointer-events: none; background: linear-gradient(#14161a00, #14161ae0) }
+.touch .sn-hud:has(.sn-bust:not([hidden])) .sn-target { display: none }
+@media (max-width: 560px) and (orientation: portrait) { .touch .sn-streak { min-width: 0 } .touch .sn-streak b { font-size: 16px } .touch .sn-streak em { font-size: 21px } .touch .sn-target { max-width: 200px } }
+@media (prefers-reduced-motion: reduce) { .stamp { animation: none } }

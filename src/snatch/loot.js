@@ -9,6 +9,13 @@ export const ROLES = {
   local: { name: 'Alert Local', heat: .32, loot: [['iPhone 16', 799, 3], ['Galaxy S25 Ultra', 1150, 1.5], ['Burner Phone', 15, 1]], shout: ['EVERY. SINGLE. WEEK.', 'I LOOKED DOWN FOR ONE SECOND!', 'I MOVED FROM HACKNEY FOR THIS?', 'THAT’S MY THIRD THIS YEAR!'] },
   influencer: { name: 'Influencer (LIVE)', heat: 1.2, loot: [['Ring-lit iPhone (LIVE, 41k watching)', 2400, 1]], shout: ['CHAT, ARE YOU SEEING THIS?!', 'SMASH LIKE AND CALL THE POLICE!', 'THIS IS SUCH GOOD CONTENT!', 'GUYS I’M LITERALLY SHAKING!'] },
 };
+/** What goes on in a head that is looking down. */
+export const THOUGHTS = {
+  scroller: ['just one more reel…', 'ooh, a capybara', 'typing… typing…', 'who’s Karen’s new bloke?', 'low battery. bit like me'],
+  bus: ['due… due… due…', '38: 2 min. liar', 'could’ve walked it'], zebra: ['day 401 of Spanish', 'they’ll stop. probably', 'el gato bebe leche'],
+  tourist: ['is that the Big Ben?', 'this is Paris, yes?', 'map says I’m in the river'], bro: ['just replying-all…', 'circling back…', 'crypto’s only resting', 'let’s park that'],
+  local: ['nearly home. eyes up', 'not again. not this year'], influencer: ['say hi to chat!', '41k and no cyclists'],
+};
 export const NOT_TODAY = ['NOT TODAY, BRUV', 'I’M FROM CROYDON, MATE', 'NICE TRY, SUNSHINE', 'I SAW THE POSTERS!', 'JOG ON!'];
 export const BUMPED = ['MIND THE PAVEMENT!', 'CYCLISTS!', 'I’LL WRITE TO THE COUNCIL!', 'OOF!', 'USE THE CYCLE LANE!'];
 export const POLICE = { bobby: ['OI! STOP!', 'MIND HOW YOU GO!', 'I’M ON 9 STONE OF KIT!', 'EVENING ALL!'], bike: ['PULL OVER, SUNSHINE!', 'I DID MY CYCLING PROFICIENCY!'], car: ['YOU’RE NICKED!'] };

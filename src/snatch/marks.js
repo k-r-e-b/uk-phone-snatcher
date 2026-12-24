@@ -5,6 +5,7 @@ import { ROLES, phoneOf, pick } from './loot.js';
 export const REACH = 3.5, SEE = 26; // metres: an arm (a generous one), and how far ahead a mark is worth pointing out
 const HANDS = 22 * 12; // where a held thing is in a person's bones (src/people/crowd.js)
 
+const SPARED = new Set(['teen', 'old_man', 'old_woman', 'mum', 'dad']); // even here there are rules: nobody's nan, nobody's child
 export class Marks {
   constructor(o) { this.o = o; this.k = 1; this.P = o.traffic.people; this.next = 0; this.reach = REACH; this.list = []; this.angry = []; this.target = null; }
   rnd() { return hash(this.k++ + this.seed, 4409); }
@@ -21,13 +22,13 @@ export class Marks {
     const P = this.P, S = this.o.streets, w = P.room(e, s, sd); if (!w || P.p.length > 212) return null; const o = S.at(e, s), h = S.w[e] / 2 + Math.min(.55 + this.rnd() * .75, w * .75), x = o.x - o.dz * h * sd, z = o.z + o.dx * h * sd;
     if (Math.hypot(x - B.x, z - B.z) < near || S.surface(x, z) < 1 || S.resolve({ x, z }, .32) || S.bumpPosts({ x, z }, .3)) return null; for (const q of P.p) if (Math.abs(q.x - x) + Math.abs(q.z - z) < 1.3) return null;
     const film = role === 'tourist' || role === 'influencer', road = Math.atan2(o.dz * sd, o.dx * sd), along = Math.atan2(o.dx, -o.dz) + (this.rnd() < .5 ? Math.PI : 0), yaw = film ? road + Math.PI + (this.rnd() - .5) * 1.6 : this.rnd() < .5 ? road + (this.rnd() - .5) * .9 : along + (this.rnd() - .5) * .5;
-    const id = P.who(x, z, film ? 'tour' : role === 'bro' ? 'work' : 'still'), p = P.make({ id: ['builder', 'sweeper', 'mum', 'dad'].includes(id) ? (film ? 'tourist_woman' : 'hoodie_man') : id, x, z, yaw, mode: 'stand', how: 'mark', home: [x, z, yaw], has0: { R: film ? 'film' : 'phone', has: ['phone'] } }); if (!p) return null;
+    const id = P.who(x, z, film ? 'tour' : role === 'bro' ? 'work' : 'still'), p = P.make({ id: (SPARED.has(id) || id === 'builder' || id === 'sweeper') ? (film ? 'tourist_woman' : 'hoodie_man') : id, x, z, yaw, mode: 'stand', how: 'mark', home: [x, z, yaw], has0: { R: film ? 'film' : 'phone', has: ['phone'] } }); if (!p) return null;
     p.R = p.s0.R = film ? 'film' : 'phone'; p.L = p.s0.L = this.rnd() < .4 ? 'pocket' : null; p.has = ['phone']; this.cast(p, role); return p;
   }
   /** The part for the next one planted. */
   part() { const r = this.rnd(); return r < .3 ? 'tourist' : r < .52 ? 'bro' : r < .66 ? 'local' : r < .7 ? 'influencer' : 'scroller'; }
   /** The first street of a run: a line of people already looking at their phones, both sides, starting a few seconds ahead. */
-  stock(B, fwd) { const S = this.o.streets; let n = 0; for (let d = 8.5, i = 0; d < 100; d += 11, i++) for (const sd of i < 2 ? [-1, 1] : [i & 1 ? 1 : -1]) { const q = S.nearest(B.x + fwd[0] * d, B.z + fwd[1] * d, 9, 5); if (q && this.plant(q.e, q.s, q.dx * fwd[0] + q.dz * fwd[1] > 0 ? sd : -sd, ['scroller', 'tourist', 'bro', 'scroller', 'local'][n] ?? this.part(), B, 5)) n++; } return n; }
+  stock(B, fwd) { const S = this.o.streets; let n = 0; for (let d = 6.5, i = 0; d < 100; d += 11, i++) for (const sd of i < 2 ? [-1, 1] : [i & 1 ? 1 : -1]) { const q = S.nearest(B.x + fwd[0] * d, B.z + fwd[1] * d, 9, 5); if (q && this.plant(q.e, q.s, q.dx * fwd[0] + q.dz * fwd[1] > 0 ? sd : -sd, ['bro', 'tourist', 'scroller', 'bro', 'local'][n] ?? this.part(), B, 4)) n++; } return n; }
   /** Keeps enough of them ahead, wherever the rider goes. New ones appear too far off to be noticed. */
   feed(dt, B, fwd) {
     if ((this.next -= dt) > 0) return; this.next = .2; let ahead = 0; for (const p of this.list) if (p.d0 < 80 && (p.x - B.x) * fwd[0] + (p.z - B.z) * fwd[1] > 6 && this.o.streets.clear(B.x, B.z, p.x, p.z)) ahead++; /* whoever stands round a corner is no use */
@@ -38,7 +39,7 @@ export class Marks {
     const P = this.P, fwd = bike.fwd(), L = this.list; L.length = 0; let best = null, bs = 1e9;
     for (const p of P.p) {
       if (p.robbed) continue; const d = p.d0 = Math.hypot(p.x - B.x, p.z - B.z); if (d > 90) continue;
-      if (!p.mark) { if (!(p.R === 'phone' || p.L === 'phone') || p.C.tags?.includes('run') || (p.how !== 'bus' && hash(p.n, 77) > .2)) continue; this.cast(p); }
+      if (!p.mark) { if (!(p.R === 'phone' || p.L === 'phone') || SPARED.has(p.id) || p.C.tags?.includes('run') || (p.how !== 'bus' && hash(p.n, 77) > .2)) continue; this.cast(p); }
       const m = p.mark; L.push(p); if (d > 45) continue;
       // locals look up now and then; everybody else only when something is loud
       m.t += dt; const wary = m.role === 'local'; if (wary) { if (m.t > m.turn) { m.t = 0; m.up = !m.up; m.turn = m.up ? 1.1 + this.rnd() * .9 : 1.9 + this.rnd() * 2; } } else m.up = false; if (P.t > p.heed && P.t < p.stop) m.up = true; if (m.spook > 0) { m.spook -= dt; m.up = true; }

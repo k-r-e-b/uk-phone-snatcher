@@ -38,7 +38,7 @@ async function fingers([size, w, h]) {
   await p.evaluate(() => ui.screen('title', {})); await log(); const G = await at('.sn-title .sn-main'); await p.touchscreen.tap(...G); l = await log(); ok(has(l, ['start']) && has(l, ['hold', 'go', true]), tag('one tap starts ' + J(l)));
   // the front page scrolls under a finger, and its buttons stay put
   const guard = await p.evaluate(() => { ui.screen('end', runs.fair); const g = ui.guard - performance.now(); ui.guard += 5000; return g; }); ok(guard > 550 && guard <= 600, tag('guard is ' + guard)); await p.touchscreen.tap(...await at('.sn-end .sn-main')); ok(!has(await log(), ['start']), tag('a mashed thumb does not replay')); await p.evaluate(() => { ui.guard = 0; });
-  await T('touchStart', [1, w / 2, h * .7]); for (let i = 1; i < 9; i++) await T('touchMove', [1, w / 2, h * .7 - i * 25]); await T('touchEnd'); await p.waitForTimeout(150); ok(await p.evaluate(() => document.querySelector('.sn-scroll').scrollTop > 60), tag('front page scrolls'));
+  await T('touchStart', [1, w / 2, h * .7]); for (let i = 1; i < 9; i++) await T('touchMove', [1, w / 2, h * .7 - i * 25]); await T('touchEnd'); await p.waitForTimeout(150); ok(await p.evaluate(() => document.querySelector('.sn-scroll').scrollTop > 60), tag('front page scrolls')); await p.waitForTimeout(700); /* a tap on a page that is still coasting only stops it: that is Chrome's rule */
   await p.touchscreen.tap(...await at('.sn-end .sn-main')); ok(has(await log(), ['start']), tag('replay')); for (const e of p.errs) fails.push(tag(e)); await p.context().close();
 }
 async function keys() {

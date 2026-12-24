@@ -90,9 +90,10 @@ const FATE = ['Informed. Unable to reply.', 'Has met the neighbours.', 'Navigati
 
 export function report(R) {
   const k = kind(R), rk = rank(R), h = seed(R, 'ref');
-  const rows = [['Phones taken', String(R.phones || 0)], ['Proceeds banked', money(R.cash)]];
+  const rows = [['Phones taken', String(R.phones || 0)], ['Proceeds kept', money(R.cash)]];
   if (R.seized > 0) rows.push(['Seized as evidence', money(R.seized)]);
-  rows.push(['Best yoink streak', R.streak > 1 ? 'x' + R.streak : 'None'], ['Time at large', clock(R.secs)], ['Distance fled', `${(R.miles || 0).toFixed(1)} miles`], ['Most wanted', helmets(R.stars)], ['CCTV appearances', String(R.cctv || 0)], ['Victims who looked up', String(R.dodged || 0)]);
+  rows.push(['Best yoink streak', R.streak > 1 ? R.streak + ' in a row' : 'None'], ['Time at large', clock(R.secs)], ['Distance fled', `${(R.miles || 0).toFixed(1)} miles`], ['Most wanted', helmets(R.stars)]);
+  if (R.cctv) rows.push(['CCTV appearances', String(R.cctv)]); if (R.dodged) rows.push(['Victims who looked up', String(R.dodged)]);
   if (R.biggest) rows.push(['Biggest score', `${R.biggest.name}, ${money(R.biggest.value)}`]);
   const haul = [...(R.haul || [])].sort((a, b) => b.value - a.value), top = haul.slice(0, 8), rest = haul.slice(8);
   if (rest.length) top.push({ name: 'Assorted others', value: rest.reduce((s, x) => s + x.value, 0), n: rest.reduce((s, x) => s + x.n, 0) });
@@ -116,7 +117,7 @@ export function report(R) {
 export const PSA = ['Look up, London.', 'This game was brought to you by your screen time.'];
 
 export function share(R, url = '') {
-  const bits = [count(R.phones, 'phone'), money(R.cash)]; if (R.streak > 1) bits.push(`x${R.streak} streak`); bits.push(helmets(R.stars));
+  const bits = [count(R.phones, 'phone'), money(R.cash)]; if (R.streak > 1) bits.push(`${R.streak} in a row`); bits.push(helmets(R.stars));
   return ['BORIS SNATCHES: Look Up, London!', `“${headline(R).toUpperCase()}”`, bits.join(' · '), `Rank: ${rank(R).title}${R.busted ? ' (nicked)' : ''}`, 'Look up, London.', url].filter(Boolean).join('\n');
 }
 

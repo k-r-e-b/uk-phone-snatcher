@@ -116,7 +116,7 @@ function leaves() { // a spray of plane leaves on twigs
 }
 
 // ---- lettering: shop fascias and pub names. 8 columns x 85 rows of 512 x 48
-const TRADES = ['Books', 'Bakery', 'Tailor', 'Flowers', 'Coffee', 'Fishmonger', 'Umbrellas', 'Hatter', 'Chemist', 'Cheese', 'Records', 'Stationers', 'Barber', 'Wine Merchant', 'Greengrocer', 'Antiques', 'Tea Rooms', 'Shoe Repairs', 'Newsagent', 'Butcher', 'Pie & Mash', 'Fish & Chips', 'Ironmonger', 'Opticians', 'Curry House', 'Noodle Bar', 'Sandwiches', 'Dry Cleaners', 'Framing', 'Luggage', 'Prints & Maps', 'Watchmaker', 'Bicycles', 'Theatre Tickets', 'Toys', 'Music', 'Haberdasher', 'Estate Agents', 'Travel', 'Gallery'];
+const TRADES = ['Books', 'Bakery', 'Tailor', 'Flowers', 'Coffee', 'Fishmonger', 'Umbrellas', 'Hatter', 'Chemist', 'Cheese', 'Records', 'Stationers', 'Barber', 'Wine Merchant', 'Greengrocer', 'Antiques', 'Tea Rooms', 'Shoe Repairs', 'Newsagent', 'Butcher', 'Pie & Mash', 'Fish & Chips', 'Ironmonger', 'Opticians', 'Curry House', 'Hardware', 'Sandwiches', 'Dry Cleaners', 'Framing', 'Luggage', 'Prints & Maps', 'Watchmaker', 'Bicycles', 'Theatre Tickets', 'Toys', 'Music', 'Haberdasher', 'Estate Agents', 'Travel', 'Gallery'];
 const SUR = ['Hartley', 'Pemberton', 'Okafor', 'Marlowe', 'Singh', 'Ashdown', 'Kaur', 'Whitlock', 'Rahman', 'Bellamy', 'Dunmore', 'Castell', 'Yilmaz', 'Fenwick', 'Adeyemi', 'Prewett', 'Tolliver', 'Chaudhry', 'Larkin', 'Wren', 'Abbott', 'Mistry', 'Greaves', 'Osei', 'Penrose', 'Quill', 'Rossi', 'Sandhu', 'Thackray', 'Underhill', 'Vane', 'Corrigan', 'Zeller', 'Hargreave', 'Nwosu', 'Ibbotson', 'Jessop', 'Khan', 'Lovelace', 'Malik', 'Norrington', 'Demir', 'Pike', 'Rook'];
 export const SIGN = { cols: 8, rows: 85, shops: 200 };
 export function makeSigns(pubs) {

@@ -17,6 +17,7 @@ export class SnatchUI {
     this.touch = matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('touch');
     const el = this.el = document.createElement('div'); el.className = 'sn keep' + (this.touch ? ' touch' : '');
     el.innerHTML = html`
+      <div class="sn-rush" aria-hidden="true"></div>
       <div class="sn-hud" data-s="ride" hidden>
         <div class="sn-cash"><small>Banked</small><b data-k="cash">£0</b><p data-k="bagbox"><span>In the bag</span> <b data-k="bag">£0</b> <span data-k="phones"></span></p></div>
         <div class="sn-streak" data-k="streakbox" hidden><b>Yoink streak <em data-k="streak"></em></b><i><u data-k="streakbar"></u></i></div>
@@ -88,7 +89,7 @@ export class SnatchUI {
         <button type="button" class="sn-main" data-a="start">Get on your bike</button>
         <p class="sn-best">${best > 0 ? html`Personal best <b>${money(best)}</b>` : html`No criminal record. <b>Yet.</b>`}</p>
         <ul class="sn-how">${how.map(([k, t]) => html`<li><kbd>${k}</kbd> ${t}</li>`)}</ul>
-        <p class="sn-brief">${runs > 0 ? tip({ runs }) : 'Pluck phones from people who aren’t looking. Flog them at Unlocking 4 U. Don’t get nicked.'}</p>
+        <p class="sn-brief">${runs > 0 ? tip({ runs }) : 'London is looking at its phone. Help yourself. Flog the lot at Unlocking 4 U. Don’t get nicked.'}</p>
         <nav>${this.musicButton()}<button type="button" data-a="classic">Original Boris Bikes ride</button><button type="button" data-a="ride">Settings</button><button type="button" data-a="about">Credits &amp; licences</button></nav>
         <p class="sn-satire">Satire. Please don’t nick phones.</p>
       </div>`.raw;
@@ -113,7 +114,7 @@ export class SnatchUI {
       </article>
       <article class="sn-report">
         <header><b>The Metropolitan Pretence</b><small>Incident report ${r.ref}</small></header>
-        <div class="sus"><small>Suspect known as</small><h2>${r.rank.title}</h2><p>${r.rank.note}</p>${r.rank.next ? html`<p class="next">${money(r.rank.next.need)} short of “${r.rank.next.title}”</p>` : ''}</div>
+        <div class="sus"><i class="stamp${R.busted ? '' : ' away'}" aria-hidden="true">${R.busted ? 'Nicked' : 'At large'}</i><small>Suspect known as</small><h2>${r.rank.title}</h2><p>${r.rank.note}</p>${r.rank.next ? html`<p class="next">${money(r.rank.next.need)} short of “${r.rank.next.title}”</p>` : ''}</div>
         <dl><div><dt>Scene</dt><dd>${r.scene}</dd></div><div><dt>Outcome</dt><dd>${r.outcome}</dd></div>${r.rows.map(([a, b]) => html`<div><dt>${a}</dt><dd>${b}</dd></div>`)}</dl>
         ${r.haul.length ? html`<h3>Property involved</h3><ul class="haul">${r.haul.map(x => html`<li><span>${x.n > 1 ? x.n + ' × ' : ''}${x.name}</span><b>${money(x.value)}</b></li>`)}</ul>` : ''}
         <h3>Victim statements</h3>${r.quotes.length ? r.quotes.map(q => html`<blockquote>“${q.text}”<cite>${q.who}. ${q.fate}</cite></blockquote>`) : html`<p>${r.noQuotes}</p>`}
@@ -174,6 +175,7 @@ export class SnatchUI {
     if (this.touch) this.set('ring', Math.round(clamp(S.boost || 0, 0, 1) * 50), v => { this.ring.style.strokeDashoffset = RING * (1 - v / 50); });
     else { this.fill('boost', S.boost); this.text('mph', String(Math.round(S.mph || 0))); }
     this.show('bust', S.bust > 0); if (S.bust > 0) this.fill('bustbar', S.bust);
+    this.set('rush', Math.round((S.rush || 0) * 12) / 12, v => { this.q('.sn-rush').style.opacity = v; });
     const f = S.fence; this.show('fence', f);
     if (f) { const d = Math.round(f.dist / 5) * 5; this.text('dist', d >= 1000 ? (d / 1000).toFixed(1) + ' km' : d + ' m'); this.set('arrow', Math.round(f.turn * 20) / 20, v => { this.k.arrow.style.transform = `rotate(${v}rad)`; }); }
     const t = S.target; this.show('target', t);
@@ -198,7 +200,7 @@ export class SnatchUI {
   bubble(text, at, ms = 1800, tone = 'shout') {
     if (this.name !== 'ride') return;
     while (this.bubbles.length >= 5) this.bubbles.shift().el.remove();
-    const el = document.createElement('div'), p = document.createElement('p'); el.className = 'sn-say ' + (['shout', 'alert', 'police'].includes(tone) ? tone : 'shout'); p.textContent = text; el.append(p); el.style.opacity = 0; this.q('.sn-bubbles').append(el);
+    const el = document.createElement('div'), p = document.createElement('p'); el.className = 'sn-say ' + (['shout', 'alert', 'police', 'thought'].includes(tone) ? tone : 'shout'); p.textContent = text; el.append(p); el.style.opacity = 0; this.q('.sn-bubbles').append(el);
     this.bubbles.push({ el, at, left: ms, w: el.offsetWidth, h: el.offsetHeight + 12 });
   }
   place(dt) {
