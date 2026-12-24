@@ -85,3 +85,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @media (max-width: 1000px) { .goal { top: 74px } #ui:has(.goal:not(.off)) .toast { top: 146px } }
 @media (max-width: 640px) { .top { gap: 6px } .top button { padding-left: 13px; padding-right: 13px } .plate { max-width: 43vw; padding-left: 9px; padding-right: 9px } .plate b { font-size: 15px } .speed { font-size: 34px } .speed small { font-size: 14px; margin-left: 3px } .trip { font-size: 14px; bottom: 54px } }
 @media (max-width: 350px) { #ui:not(:has(.load:not(.off))) .host span { display: none } }
+/* the snatch game (src/snatch) brings its own display: of this one only the round map and the street nameplate stay */
+#ui.snatching > :is(.speed, .top, .pads, .trip, .goal, .hint, .toast) { display: none }
+#ui > .panel { z-index: 60 } .card header > span { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end }
+#ui.snatching.touch > .where { left: max(12px, env(safe-area-inset-left)); top: max(12px, env(safe-area-inset-top)); bottom: auto } #ui.snatching.touch .mini { width: 72px; height: 72px; pointer-events: none } #ui.snatching.touch .where > div { display: none } #ui.snatching .mini { pointer-events: none }
