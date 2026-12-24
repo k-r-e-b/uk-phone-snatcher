@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- The Snatch screens with made-up numbers over a painted street. ?s=title|ride|pause|end &c=<case below> &touch. Shot by snatch-ui.mjs -->
+<head>
+<meta charset="utf-8"><title>Snatch UI</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="../src/style.css"><link rel="stylesheet" href="../src/snatch/snatch.css">
+<style>
+body { background: linear-gradient(#a9c3d6 0 22%, #d8d5cb 42%, #0000 42%), repeating-linear-gradient(90deg, #8d6a55 0 90px, #cbb99f 90px 170px, #6f7a80 170px 260px); }
+body::before { content: ''; position: fixed; inset: 42% 0 0; background: linear-gradient(#77797a, #4b4d50) } body::after { content: ''; position: fixed; left: 49%; width: 2%; top: 42%; bottom: 0; background: repeating-linear-gradient(#e8e4d6 0 40px, #0000 40px 90px) }
+#ui { z-index: 1 } .t .where { left: 12px; top: 12px; bottom: auto } .t .mini { width: 72px; height: 72px } .t .plate { display: none }
+</style>
+</head>
+<body><div id="ui"></div>
+<script type="module">
+import { SnatchUI } from '../src/snatch/ui.js'; import * as copy from '../src/snatch/copy.js';
+const q = new URLSearchParams(location.search), s = q.get('s') || 'title', c = q.get('c') || 'busy', root = document.getElementById('ui');
+root.innerHTML = '<div class="where keep"><div class="mini"></div><div class="plate"><b>Oxford Street</b><i>City of Westminster W1</i></div></div>';
+const log = window.log = [], say = n => (...a) => { log.push([n, ...a]); }; let music = true;
+const H = { start() { log.push(['start']); ui.screen('ride'); }, pause() { log.push(['pause']); ui.screen('pause', { phones: 7, cash: 2150, music }); }, resume() { log.push(['resume']); ui.screen('ride'); }, title() { log.push(['title']); ui.screen('title', { best: 9412, runs: 3 }); }, music() { log.push(['music']); return music = !music; }, snatch: say('snatch'), hold: say('hold'), steer: say('steer'), menu: say('menu'), classic: say('classic') };
+const ui = window.ui = new SnatchUI(root, H); root.classList.toggle('t', ui.touch); window.copy = copy;
+const base = { busted: false, by: null, cash: 5240, seized: 0, phones: 9, streak: 4, secs: 240, miles: 2.7, stars: 3, cctv: 4, dodged: 2, biggest: { name: 'Samsung Fold', value: 1799 }, haul: [{ name: 'Samsung Fold', value: 1799, n: 1 }, { name: 'iPhone 16 Pro Max', value: 2398, n: 2 }, { name: 'Work phone (Slack open)', value: 600, n: 2 }, { name: 'Cracked Android', value: 135, n: 3 }, { name: 'Nokia 3310', value: 3, n: 1 }], street: 'Oxford Street', quotes: ['OI! MY PHONE!', 'MY DUOLINGO STREAK!', 'I WAS CLOSING A DEAL!', 'CALL 999!... oh wait'], best: 9412, isBest: false };
+const nil = { cash: 0, phones: 0, streak: 0, stars: 0, cctv: 0, dodged: 0, biggest: null, haul: [], quotes: [] };
+window.runs = { fair: base, busted: { ...base, busted: true, by: 'a PCSO', cash: 1180, seized: 4060, secs: 141, stars: 4 }, idle: { ...base, ...nil, miles: 1.9 }, clumsy: { ...base, ...nil, busted: true, by: 'a police bike', secs: 38, miles: .2, stars: 1 }, tiny: { ...base, cash: 48, phones: 2, streak: 1, stars: 1, cctv: 0, haul: base.haul.slice(3) }, huge: { ...base, cash: 23870, phones: 27, streak: 11, stars: 5, cctv: 9, best: 23870, isBest: true, street: 'Tottenham Court Road' } };
+const busy = { t: 137, cash: 9412, bag: 2398, phones: 14, heat: 3, cool: 0, seen: true, streak: 4, streakK: .6, boost: .7, bust: 0, mph: 17, target: { name: 'Oxford Street Tourist', role: 'iPhone 16 Pro Max', value: 1199, alert: false, inReach: true }, fence: { turn: .8, dist: 240 }, hide: false };
+const S = window.S = { ...busy, ...{ busy: {}, calm: { t: 299, cash: 0, bag: 0, phones: 0, heat: 0, seen: false, streak: 0, target: null, boost: 1, fence: null }, alert: { heat: 2, cool: .5, seen: false, streak: 0, target: { ...busy.target, name: 'Alert Local', alert: true } }, nicked: { t: 18, cash: 23870, bag: 11398, heat: 5, bust: .6, fence: { turn: -2.4, dist: 1340 }, streak: 12 }, pops: {}, cctv: {}, busted: {} }[c] };
+if (s === 'ride') {
+  ui.screen('ride'); const loop = () => { ui.frame(S); requestAnimationFrame(loop); }; loop();
+  if (c === 'pops') { const W = innerWidth, Y = innerHeight; ui.banner('Yoink!', 'iPhone 16 Pro Max. Bag it.', 'good'); ui.loot({ name: 'iPhone 16 Pro Max', value: 1199, mult: 3, x: W * .5, y: Y * .72 }); [['OI! MY PHONE!', .3, .55], ['NOT TODAY, BRUV', .72, .55, 'alert'], ['Stop! Or I shall say stop again!', .02, .5, 'police'], ['MY SLACK!', .33, .56], ['I HADN’T BACKED UP!', .97, .45]].forEach(([t, x, y, k]) => ui.bubble(t, () => [W * x, Y * y, 1], 9000, k)); }
+  if (c === 'nicked') ui.banner('PCSO in pursuit', 'On foot. Bless.', 'police');
+  if (c === 'cctv' || c === 'busted') ui.flash(c);
+} else ui.screen(s, s === 'end' ? window.runs[c] || base : s === 'pause' ? { phones: 7, cash: 2150, music: true } : { best: c === 'new' ? 0 : 9412, runs: c === 'new' ? 0 : 3 });
+window.ready = true;
+</script></body></html>
