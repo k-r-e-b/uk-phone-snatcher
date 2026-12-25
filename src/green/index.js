@@ -1,4 +1,5 @@
 // The town's greenery, started by props.js: loads the leaf pictures, grows every kind of tree and plant, and puts them where place.js decided.
+import { MAP } from '../small.js';
 import { hash } from '../data.js';
 import { KERB } from '../ground.js';
 import { Grid } from '../streets.js';
@@ -13,7 +14,7 @@ export class Greenery {
   /** Everything place.js works out. tools/green-place.mjs saves it. */
   layout() { const { p, s } = this; s.rasters = Object.assign(new Map(), { delete: () => false }); const pond = new Grid(20); for (const q of p.ponds || []) pond.add(q, q[0], q[1], q[0], q[1]); const wet = (x, z) => { for (const q of pond.near(x, z, 8)) if (Math.hypot(q[0] - x, q[1] - z) < 8) return true; return false; }; return { trees: P.packTrees(P.trees(p.K.tree, s, wet)), plants: P.packPlants(P.plants(s, p.K.tree, p.L, wet)) }; }
   async build(say) {
-    const file = fetch('./data/green.json').then(r => r.ok && !/[?&]bake/.test(location.search) ? r.json() : null).catch(() => null), pics = load(); let L = await file; if (!L) L = this.L = this.layout(); await pics; const F = this.forest, kinds = [];
+    const file = fetch(MAP + 'green.json').then(r => r.ok && !/[?&]bake/.test(location.search) ? r.json() : null).catch(() => null), pics = load(); let L = await file; if (!L) L = this.L = this.layout(); await pics; const F = this.forest, kinds = [];
     for (const k of P.KINDS) { const [id, v] = k.split('/'); if (!CAT[id]) { kinds.push(null); continue; } kinds.push(F.add(id, CAT[id])[+v]); if (kinds.length % 3 === 0) { say?.(); await new Promise(r => setTimeout(r)); } }
     const T = P.unpackTrees(L.trees), all = []; this.p.K.tree.forEach((o, i) => { const [k, sx, sy, pit, tint] = T[i] || (o.grow ? [P.KINDS.indexOf(o.grow[0]), o.grow[1], o.grow[1], o.grow[2], o.grow[3]] : [1, 1, 1, 0, .5]), K = kinds[k]; if (!K) return; Object.assign(o, { kind: K, sx, sy, scale: sy, tint, phase: hash(o.id, 12), yaw: hash(o.id, 7) * 6.283, y: KERB, tall: P.SIZE[P.KINDS[k]][0] * sy, pit }); all.push(o); this.s.post(o.x, o.z, Math.max(.1, (K.geo.userData.girth || .1) * sx * 1.15)); });
     const pot = F.add('tree_pit', CAT.tree_pit), more = P.PLANTS.map(k => { const [id, v] = k.split('/'); return F.add(id, CAT[id])[+v]; }), wide = o => (o.kind.geo.userData.girth || .1) * o.sx; say?.(); // every kind is grown now, never while riding

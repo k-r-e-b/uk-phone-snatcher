@@ -1,5 +1,6 @@
 // The small untidy things of the street: thirty odd kinds, each in several versions, all drawn together. docs/STREETS.md, "Clutter".
 // Every version of every kind lives in one of three batches (near by, far off, lettering), so the whole lot costs four draws however many kinds there are.
+import { phone, holdPictures, freePictures } from '../lean.js';
 import * as THREE from 'three';
 import { hash } from '../data.js';
 import { compile, FINISH } from '../kit.js';
@@ -36,8 +37,9 @@ export class Clutter {
   /** Takes one kind out again (tools only). */
   drop(id) { const L = this.lists.get(id); if (!L) return; for (const q of L) q.gone = true; this.lists.delete(id); this.dirty = true; }
   async load(pause) {
-    const sheet = this.sheet = new Sheet(), G = [], used = new Set(Object.keys(KINDS)), t0 = performance.now(); let a = 0, b = 0, c = 0;
+    const sheet = this.sheet = new Sheet(), G = [], used = new Set(Object.keys(KINDS)), t0 = performance.now(); let a = 0, b = 0, c = 0; holdPictures();
     for (const id of used) for (let v = 0; v < KINDS[id].n; v++) { const K = KINDS[id], mod = far => ({ meta: { id, kind: 'street' }, build: k => K.build(k, far, v) }), near = await compile(mod(false), 0), far = await compile(mod(true), 1), ink = near.list.filter(p => p.slot === 'extra'), r = { id, v, a: pack(near), b: pack(far), c: ink.length ? sheet.geo(ink) : null }; a += r.a.attributes.position.count; b += r.b.attributes.position.count; c += r.c?.attributes.position.count || 0; G.push(r); if (pause && v % 3 === 0) await pause(); }
+    freePictures(sheet.at); if (phone) sheet.at.clear();
     const t = new THREE.CanvasTexture(sheet.c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const ink = new THREE.MeshStandardMaterial({ map: t, roughness: .62, alphaTest: .4, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     const make = (n, count, m, name) => { const q = new THREE.BatchedMesh(n, count, 0, m); q.name = 'clutter:' + name; q.frustumCulled = false; q.sortObjects = false; q.receiveShadow = true; this.scene.add(q); return q; };
     this.a = make(NEAR, a, aged(), 'near'); this.a.castShadow = true; this.b = make(FAR, b, aged(), 'far'); this.c = make(INK, c, ink, 'ink');

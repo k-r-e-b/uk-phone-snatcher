@@ -14,7 +14,8 @@ const START = (app, data) => `(async () => { ${COUNT}
   const at = self.APP = new URL('./assets/${app}.js', document.baseURI).href;
   if (!self.DecompressionStream) { document.querySelector('.load p').textContent = 'This browser is too old for the ride. Please update it, or try another one.'; return; }
   try { const r = await fetch('./assets/${app}.z'); if (!r.ok) throw r.status; const b = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-    for (const n of ['ground', 'buildings', 'streets', 'layout']) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', href: './${data}/' + n + '.z' }));
+    const small = !/[?&](film|bake)/.test(location.search) && (/[?&](phone|lite)\\b/.test(location.search) || matchMedia('(pointer: coarse)').matches); /* as in src/small.js */
+    for (const n of ['ground', 'buildings', 'streets', 'layout']) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', href: './${data}/' + (small ? 'lite/' : '') + n + '.z' }));
     document.head.append(Object.assign(document.createElement('script'), { type: 'importmap', textContent: JSON.stringify({ imports: { [at]: URL.createObjectURL(new Blob([b], { type: 'text/javascript' })) } }) })); } catch (e) { console.warn('zipped start failed', e); }
   await import(at); })();`;
 function start(out, data) {

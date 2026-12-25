@@ -2,6 +2,7 @@
 // Names are lettered plainly on a slate by the door. No logos: these are signposts, not adverts.
 import * as THREE from 'three';
 import { project, U } from './data.js';
+import { here } from './small.js';
 export const STARTUPS = [ // name, lat, lon, address, line
   ['ElevenLabs', 51.51333, -.13616, '33 Broadwick Street', 'Voices made by computer that sound like people.'],
   ['Octopus Energy', 51.51578, -.13844, '164-182 Oxford Street', 'Green power for the home.'],
@@ -24,7 +25,7 @@ export const STARTUPS = [ // name, lat, lon, address, line
   ['Forest', 51.49973, -.09943, '207 Southwark Bridge Road', 'The green electric hire bikes. A friendly rival.'],
   ['OpenAI', 51.4999, -.13348, '50 Broadway', 'The makers of ChatGPT.'],
   ['Cleo', 51.49406, -.15125, '54a Elizabeth Street', 'An assistant that tells you off about money.'],
-];
+].filter(q => here(...project(q[1], q[2])));
 const W = 2.6, H = .52, PX = 768, ROW = 150, FLAG = 214, FW = .92, FH = 3.3, FY = 3.75; // a slate by the door, and a tall flag over the pavement that can be read down the street
 export class Startups {
   constructor(scene, props, streets) { // one board each on the front that faces the street, all in one mesh and one picture

@@ -1,4 +1,5 @@
 // Everything that stands on the pavement: phone boxes, lamps, stalls, pubs, trees, and the hire docks.
+import { phone, tiny } from './small.js';
 import * as THREE from 'three';
 import { U, hash, project } from './data.js';
 import { Greenery } from './green/index.js';
@@ -44,6 +45,7 @@ const STREET = {
 const LEAN = { k2: [.004], k6: [.007], pillar_box: [.006], street_lamp: [.009, .04], dolphin_lamp: [.004], park_bench: [.008], bollard: [.03, .1], litter_bin: [.018, .06], belisha_beacon: [.012, .04], traffic_light: [.01, .05], bus_stop: [.005], news_stand: [.006], cafe_set: [.006] };
 const lean = (id, L) => { const [a, bad = 0] = LEAN[id] || []; if (a) L.forEach((o, i) => { const g = k => hash(i, k) + hash(i, k + 1) - 1, w = a * (hash(i, 77) < bad ? 3.2 : 1); o.pitch = g(70) * w * 1.6; o.roll = g(73) * w * 1.6; }); };
 
+const SPARE = new Set(['waste', 'scraps', 'crates', 'wall_bike', 'fallen_leaves', 'swing', 'kegs', 'cage']); // what the lightest version leaves out: clutter that nobody rides into
 export class Props {
   constructor(pack, scene, T, streets, world, extras) {
     const P = pack.get('pts'), kinds = pack.head.kinds, names = pack.head.names; this.scene = scene; this.s = streets; this.w = world; this.last = null; this.docks = []; const by = kinds.map(() => []);
@@ -95,15 +97,15 @@ export class Props {
     for (const m of list) { const t = performance.now(); L.things[m.id] = P.place(m.id, m.place); console.info(`${m.id}: ${L.things[m.id].length} places, ${Math.round(performance.now() - t)} ms`); } L.rows = P.R; P.done(); return L;
   }
   static pack(L) { const c = v => Math.round(v * 100) / 100, o = { docks: L.docks.map(d => [c(d.yaw), d.sign ? d.sign.map(c) : 0, d.slots.flat().map(c)]), rows: (L.rows || []).map(r => r.map(v => typeof v === 'number' ? Math.round(v * 10) / 10 : v)), things: {} }; for (const k in L) if (!['docks', 'rows', 'things'].includes(k)) o[k] = squeeze(L[k]); for (const k in L.things) o.things[k] = squeeze(L.things[k]); return o; }
-  static unpack(o) { const L = { docks: o.docks.map(([yaw, sign, s]) => ({ yaw, sign: sign || null, slots: Array.from({ length: s.length / 2 }, (_, i) => [s[i * 2], s[i * 2 + 1]]) })) }; for (const k in o) if (!['docks', 'rows', 'things'].includes(k)) L[k] = loosen(o[k]); L.rows = o.rows || []; L.things = {}; for (const k in o.things) L.things[k] = loosen(o.things[k]); return L; }
+  static unpack(o) { const L = { docks: o.docks.map(([yaw, sign, s]) => ({ yaw, sign: sign || null, slots: Array.from({ length: s.length / 2 }, (_, i) => [s[i * 2], s[i * 2 + 1]]) })) }; for (const k in o) if (!['docks', 'rows', 'things'].includes(k)) L[k] = loosen(o[k]); L.rows = o.rows || []; L.things = {}; for (const k in o.things) if (!tiny || !SPARE.has(k)) L.things[k] = loosen(o.things[k]); return L; }
   async build(say, baked) {
     const { K, w, s: S } = this, L = baked ? Props.unpack(baked) : await this.furnish(this.layout()), at = (x, z, yaw, o = {}) => ({ x, y: KERB, z, yaw, state: {}, ...o }), add = async (id, list, o, r) => { if (!list.length) return null; if (r) for (const q of list) S.post(q.x, q.z, r); const f = await w.add(id, list, o); say?.(); return f; }; this.L = L; openLists(this, L);
     for (const [id, [o, r]] of Object.entries(STREET)) { lean(id, L[id] || []); weather(await add(id, L[id] || [], o, r)); }
     this.clutter = new Clutter(this.scene);
     const posts = [], bikes = [], kio = []; K.dock.forEach((d, k) => { const q = L.docks[k], fx = Math.sin(q.yaw), fz = -Math.cos(q.yaw); d.road = S.nearest(d.x, d.z, 40); d.slots = q.slots.map(([x, z], i) => { const p = at(x, z, q.yaw, { state: { light: 0 } }), b = at(x - fx * .82, z - fz * .82, q.yaw, { gone: hash(d.id, i) > .7 }); posts.push(p); bikes.push(b); return { p, b }; }); const n = d.slots.length; if (!d.slots.some(q => q.b.gone)) d.slots[n >> 1].b.gone = true; if (n > 1 && d.slots.every(q => q.b.gone)) d.slots[0].b.gone = false; if (q.sign) kio.push(at(...q.sign, q.yaw + Math.PI)); this.docks.push(d); });
     weather(this.dockPosts = await add('dock_point', posts, { near: 26, far: 190, maxNear: 60, maxFar: 700, farShadow: false })); this.dockBikes = await add('boris_bike', bikes, { near: 13, far: 190, maxNear: 26, maxFar: 420 }); await add('dock_terminal', kio, { near: 40, far: 300 }, .3);
-    this.green = await new Greenery(this).build(say); this.parking = new Parking(S, this.scene, this.T); this.parking.lay(L.rows); await this.parking.build(f => this.still(f)); say?.(); await Promise.all(Object.entries(L.things).map(([id, l]) => this.thing(id, l))); for (const f of this.stills || []) if (CAT[f.id]?.meta.place) weather(f);
-    this.clutter.add('notice', notices(L.street_lamp)); await this.clutter.load(() => { say?.(); return new Promise(r => setTimeout(r)); });
+    this.green = await new Greenery(this).build(say); this.parking = new Parking(S, this.scene, this.T); this.parking.lay(L.rows); await this.parking.build(f => this.still(f)); say?.(); if (phone) for (const [id, l] of Object.entries(L.things)) await this.thing(id, l); else await Promise.all(Object.entries(L.things).map(([id, l]) => this.thing(id, l))); for (const f of this.stills || []) if (CAT[f.id]?.meta.place) weather(f);
+    window.MARK?.('things'); this.clutter.add('notice', notices(L.street_lamp)); await this.clutter.load(() => { say?.(); return new Promise(r => setTimeout(r)); });
   }
   async still(f) { f = await f.load(); if (f) { this.w.fleets.push(f); (this.stills ??= []).push(f); } return f; }
   /** Puts up all the copies of one placed model. */

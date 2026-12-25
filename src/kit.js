@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as S from './shapes.js';
 import { U, hash, clamp, lerp } from './data.js';
 import { detailTexture, streetTexture } from './textures.js';
+import { phone } from './small.js';
 export { THREE, U, hash, clamp, lerp };
 export * from './shapes.js';
 export { cabin } from './cabin.js';
@@ -229,16 +230,20 @@ export const scans = new Map(); const b64 = s => { if (Uint8Array.fromBase64) re
 /** Loads public/data/m/<id>.json made by tools/scan.mjs. Resolves to [{geo, mat, tag}] ready for a model's `extra` list.
  *  o.color(x, y, z, color) repaints each vertex (color holds the scanned one); o.rough, o.metal set the finish. */
 export const LAZY = { on: false }; // while true, scans refuse to load, so the first screen stays small
+/** A phone gets a scan's picture at half size, by way of a canvas (see lean.js). */
+function picture(im) { if (!phone) return new THREE.Texture(im); const c = document.createElement('canvas'); c.width = im.naturalWidth / 2; c.height = im.naturalHeight / 2; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); im.src = ''; return new THREE.CanvasTexture(c); }
 export async function scan(id, o = {}) { if (LAZY.on && !/_far$/.test(id)) throw new Error('later'); const L = await load(id); if (!o.color && o.rough === undefined && o.metal === undefined) return L; return L.map(p => { const q = { ...p, mat: p.mat.clone() }; if (o.rough !== undefined) q.mat.roughness = o.rough; if (o.metal !== undefined) q.mat.metalness = o.metal; if (o.color) { q.geo = p.geo.clone(); const n = p.geo.attributes.position.count, c = new Float32Array(n * 3), k = new THREE.Color(), s = p.geo.attributes.color; for (let i = 0; i < n; i++) { s ? k.fromBufferAttribute(s, i) : k.set(0xffffff); const P = p.geo.attributes.position; o.color(P.getX(i), P.getY(i), P.getZ(i), k, p.tag); k.toArray(c, i * 3); } q.geo.setAttribute('color', new THREE.BufferAttribute(c, 3)); q.mat.vertexColors = true; } return q; }); }
+let last = Promise.resolve(); // phones unpack one file at a time
 function load(id) {
   if (!scans.has(id)) scans.set(id, (async () => {
+    let done; if (phone) { const before = last; last = new Promise(r => done = r); await before; } try {
     const r = await fetch(`./data/m/${id}.json`); if (!r.ok) throw new Error(`scan ${id}: ${r.status}`); const f = await r.json(), out = [];
     for (const p of f.parts) {
       const g = new THREE.BufferGeometry(), q = new Uint16Array(b64(p.pos).buffer), n = q.length / 3, P = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) P[i] = p.min[i % 3] + q[i] / 65535 * (p.max[i % 3] - p.min[i % 3]); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(b64(p.nrm).buffer), 3, true)); if (p.uv) { const u = new Uint16Array(b64(p.uv).buffer), W = new Float32Array(u.length); for (let i = 0; i < u.length; i++) W[i] = p.uvMin[i % 2] + u[i] / 65535 * (p.uvMax[i % 2] - p.uvMin[i % 2]); g.setAttribute('uv', new THREE.BufferAttribute(W, 2)); } if (p.col) g.setAttribute('color', new THREE.BufferAttribute(b64(p.col), 3, true));
       const ib = b64(p.ix).buffer; g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(ib) : new Uint16Array(ib), 1)); const m = new THREE.MeshStandardMaterial({ roughness: p.rough ?? .85, metalness: p.metal ?? 0, color: p.color ?? 0xffffff, vertexColors: !!p.col, side: p.double ? THREE.DoubleSide : THREE.FrontSide, alphaTest: p.cut ? .4 : 0 });
-      if (p.nmap) { const im = new Image(); im.src = 'data:image/webp;base64,' + p.nmap; await im.decode(); const t = new THREE.Texture(im); t.flipY = false; t.anisotropy = 8; t.needsUpdate = true; m.normalMap = t; m.normalMapType = THREE.ObjectSpaceNormalMap; }
-      if (p.tex) { const im = new Image(); im.src = 'data:image/webp;base64,' + p.tex; await im.decode(); const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true; m.map = t; } m.name = 'scan:' + id; out.push({ geo: g, mat: m, tag: p.tag });
-    } return out;
+      if (p.nmap) { const im = new Image(); im.src = 'data:image/webp;base64,' + p.nmap; await im.decode(); const t = picture(im); t.flipY = false; t.anisotropy = 8; t.needsUpdate = true; m.normalMap = t; m.normalMapType = THREE.ObjectSpaceNormalMap; }
+      if (p.tex) { const im = new Image(); im.src = 'data:image/webp;base64,' + p.tex; await im.decode(); const t = picture(im); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true; m.map = t; } m.name = 'scan:' + id; out.push({ geo: g, mat: m, tag: p.tag });
+    } return out; } finally { done?.(); }
   })()); return scans.get(id);
 }
 

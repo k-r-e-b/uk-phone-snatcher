@@ -2,3 +2,5 @@
 export const RIDE = [-3942.38, -1780.16, 4164.10, 3170.91], CUTS = [[-3942.38, -1780.16, -1933.08, 500.67], [388.03, 1668.90, 4164.10, 3170.91]];
 /** Metres to the rim, below 0 outside. */
 export const rimAt = (x, z) => { let d = Math.min(x - RIDE[0], RIDE[2] - x, z - RIDE[1], RIDE[3] - z); const [a, b] = CUTS; return Math.min(d, Math.max(x - a[2], z - a[3]), Math.max(b[0] - x, b[1] - z)); };
+/** The part of it that phones get (tools/phone.mjs cuts it out): the West End, from Mayfair to Covent Garden. Its streets go on for EDGE metres past where the rider is stopped, so that nobody sees the end of the world. */
+export const SMALL = [-1650, -1420, 480, 330], EDGE = 230;

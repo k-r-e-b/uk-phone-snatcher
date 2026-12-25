@@ -2,7 +2,7 @@
 // Each kind is a small drawing made in code (src/road/decals/*.js, see docs/ROADS.md). All of them share one material and one draw call:
 // the city is cut into squares of 256 m, a square decides what lies in it when you first come near, and only what is close is sent to the card.
 import * as THREE from 'three';
-import { drop } from '../lean.js';
+import { drop, hand } from '../lean.js';
 import { hash } from '../data.js';
 import { decalMat } from './shade.js';
 import { KINDS } from './decals/index.js';
@@ -25,7 +25,7 @@ export class Decals {
       const ro = k.rough * 255, me = k.metal * 255; if (!k.relief) { for (let q = 0; q < PX * PX * 4; q += 4) { B[o + q] = B[o + q + 1] = 128; B[o + q + 2] = ro; B[o + q + 3] = me; } continue; }
       h.setTransform(1, 0, 0, 1, 0, 0); h.globalAlpha = 1; h.fillStyle = '#808080'; h.fillRect(0, 0, PX, PX); s = 0; h.save(); k.relief(h, PX, PX, r); h.restore(); const e = h.getImageData(0, 0, PX, PX).data, H = (x, y) => e[((y & 255) * PX + (x & 255)) * 4], dep = (k.depth ?? .006) / 255; // metres from black to white
       const sx = (k.tile?.[1] ?? k.size[1]) / PX * 2, sy = (k.tile?.[0] ?? k.size[0]) / PX * 2; for (let y = 0; y < PX; y++) for (let x = 0; x < PX; x++) { const nx = -(H(x + 1, y) - H(x - 1, y)) * dep / sx, ny = (H(x, y + 1) - H(x, y - 1)) * dep / sy, l = 1 / Math.hypot(nx, ny, 1), q = o + ((PX - 1 - y) * PX + x) * 4, v = H(x, y) / 255; B[q] = (nx * l * .5 + .5) * 255; B[q + 1] = (ny * l * .5 + .5) * 255; B[q + 2] = Math.max(0, Math.min(255, ro + (.5 - v) * 90)); B[q + 3] = me; } }
-    const tex = (d, srgb) => { const t = new THREE.DataArrayTexture(d, PX, PX, n); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return drop(t); };
+    const tex = (d, srgb) => { const t = new THREE.DataArrayTexture(d, PX, PX, n); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return hand(drop(t)); };
     const q = this.g = new THREE.InstancedBufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute([-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, .5, 0], 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); q.setIndex([0, 1, 2, 0, 2, 3]); this.at3 = ['aA', 'aB', 'aC'].map(k => { const a = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4); a.setUsage(THREE.DynamicDrawUsage); q.setAttribute(k, a); return a; }); q.instanceCount = 0;
     const m = this.mesh = new THREE.Mesh(q, decalMat(tex(A, true), tex(B, false))); m.frustumCulled = false; m.receiveShadow = true; m.renderOrder = 2; m.matrixAutoUpdate = false; this.scene.add(m); return this;
   }

@@ -4,10 +4,11 @@ import { KERB, WATER } from './ground.js';
 import { Fleet, has } from './world.js';
 import { Grid } from './streets.js';
 import { Air } from './air.js';
+import { here, phone, EDGE } from './small.js';
 const R = Math.PI / 180, P = (lat, lon, deg = 0, o = {}) => { const [x, z] = project(lat, lon); return { x, y: KERB, z, yaw: deg * R, state: {}, phase: hash(x * 10 | 0, z * 10 | 0) * 9, ...o }; };
 
 // flocks: where, how many
-const FLOCKS = [[51.50788, -.1279, 26], [51.50768, -.12845, 18], [51.51012, -.13455, 12], [51.5120, -.1232, 14], [51.5139, -.0998, 16], [51.5136, -.0893, 10], [51.50185, -.1413, 12], [51.5051, -.1165, 14], [51.5160, -.1165, 12], [51.5193, -.1269, 14], [51.5055, -.0899, 12], [51.5085, -.0784, 12], [51.5007, -.1262, 12], [51.5202, -.1284, 12], [51.5152, -.1322, 12], [51.5196, -.1019, 10], [51.5082, -.0967, 12], [51.4969, -.1385, 10], [51.5095, -.1455, 12], [51.5030, -.1195, 12], [51.4924, -.1575, 14], [51.4945, -.1738, 12], [51.4967, -.1746, 14], [51.5006, -.1774, 12], [51.4866, -.1595, 10], [51.4833, -.1712, 10], [51.4901, -.1398, 10], [51.4912, -.1270, 12]];
+const FLOCKS = [[51.50788, -.1279, 26], [51.50768, -.12845, 18], [51.51012, -.13455, 12], [51.5120, -.1232, 14], [51.5139, -.0998, 16], [51.5136, -.0893, 10], [51.50185, -.1413, 12], [51.5051, -.1165, 14], [51.5160, -.1165, 12], [51.5193, -.1269, 14], [51.5055, -.0899, 12], [51.5085, -.0784, 12], [51.5007, -.1262, 12], [51.5202, -.1284, 12], [51.5152, -.1322, 12], [51.5196, -.1019, 10], [51.5082, -.0967, 12], [51.4969, -.1385, 10], [51.5095, -.1455, 12], [51.5030, -.1195, 12], [51.4924, -.1575, 14], [51.4945, -.1738, 12], [51.4967, -.1746, 14], [51.5006, -.1774, 12], [51.4866, -.1595, 10], [51.4833, -.1712, 10], [51.4901, -.1398, 10], [51.4912, -.1270, 12]].filter(q => here(...project(q[0], q[1])));
 // posts: model -> where they stand and which way they look
 export const POSTS = {
   kings_guard: [[51.50146, -.14128, 60], [51.50126, -.14146, 60], [51.50164, -.14108, 60], [51.50109, -.14162, 60], [51.50463, -.13776, 0], [51.50468, -.13756, 0], [51.50815, -.0768, 200]],
@@ -34,7 +35,7 @@ export class Life {
   constructor(scene, streets, world, props) { this.s = streets; this.w = world; this.scene = scene; this.props = props; this.live = []; this.birds = []; this.k = 1; this.rl = total(ROUTE); this.route = ROUTE; this.along = along; }
   async fleet(id, list, o) { if (!has(id)) return null; const f = await new Fleet(this.scene, id, list, { live: true, maxFar: 0, ...o }).load(); if (f) this.live.push(f); return f; }
   async build(say) {
-    const S = this.s; for (const [id, L] of Object.entries(POSTS)) { const list = L.map(q => P(...q)); for (const o of list) if (!['pelican', 'raven'].includes(id)) S.post(o.x, o.z, id === 'life_guard' ? .9 : .3); await this.w.add(id, list, { near: 60, far: 200, maxNear: 14, maxFar: 20 }); say?.(); }
+    const S = this.s; for (const [id, L] of Object.entries(POSTS)) { const list = L.map(q => P(...q)).filter(o => here(o.x, o.z, EDGE)); if (!list.length) continue; for (const o of list) if (!['pelican', 'raven'].includes(id)) S.post(o.x, o.z, id === 'life_guard' ? .9 : .3); await this.w.add(id, list, { near: 60, far: 200, maxNear: 14, maxFar: 20 }); say?.(); }
     // a guard change that never quite ends: nine men in three files on the forecourt
     this.march = []; const sq = [P(51.50172, -.14085), P(51.50100, -.14150)]; for (let i = 0; i < 9; i++) this.march.push({ x: 0, y: KERB, z: 0, yaw: 0, state: { speed: 1.1 }, phase: 0, i, a: sq[0], b: sq[1] }); await this.fleet('kings_guard', this.march, { near: 60, far: 220, maxNear: 9, maxFar: 9 });
     // pigeons

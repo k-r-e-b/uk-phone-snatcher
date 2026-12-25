@@ -2,14 +2,14 @@
 // Layers: 0 brick (grain, two numbers for each brick, where the joints are), 1 its relief (slope x, slope y, height), 2 and 3 the same for stone,
 // 4 wear (runs of rain, blots, cracks, grit). Drawn by tools/walls-bake.mjs. Until they arrive walls are plain, never bare.
 import * as THREE from 'three';
-import { phone } from '../lean.js';
-const W = phone ? 1024 : 2048, H = W / 2;
+import { hand, phone, tiny } from '../lean.js';
+const W = tiny ? 512 : phone ? 1024 : 2048, H = W / 2;
 /** One array for the whole game, small and grey at first; the real pictures take its place while the game loads. */
 export function wallSurface() {
   const d = new Uint8Array(5 * 4); [[128, 128, 128, 215], [128, 128, 160, 255], [128, 128, 128, 250], [128, 128, 160, 255], [0, 128, 0, 128]].forEach((c, i) => d.set(c, i * 4));
   const t = new THREE.DataArrayTexture(d, 1, 1, 5); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; t.name = 'wall-surface';
   if (typeof createImageBitmap !== 'function') { t.real = -1; return t; }
-  const s = performance.now(), base = new URL('./data/', document.baseURI).href, fit = data => { t.dispose(); t.image = { data, width: W, height: H, depth: 5 }; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; t.needsUpdate = true; t.real = Math.round(performance.now() - s); }, fail = e => { t.real = -1; console.warn('Keeping plain walls:', e?.message || e); }, here = () => unpack(base, W, H).then(fit, fail);
+  const s = performance.now(), base = new URL('./data/', document.baseURI).href, fit = data => { t.dispose(); t.image = { data, width: W, height: H, depth: 5 }; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; t.needsUpdate = true; hand(t); t.real = Math.round(performance.now() - s); }, fail = e => { t.real = -1; console.warn('Keeping plain walls:', e?.message || e); }, here = () => unpack(base, W, H).then(fit, fail);
   if (typeof Worker !== 'function' || typeof OffscreenCanvas !== 'function') { here(); return t; } // beside the game, so building the streets is not held up
   try { const url = URL.createObjectURL(new Blob([`(${unpack})(${JSON.stringify(base)}, ${W}, ${H}).then(d => postMessage(d, [d.buffer]), e => postMessage(String(e?.message || e)))`], { type: 'text/javascript' })), w = new Worker(url), end = () => { w.terminate(); URL.revokeObjectURL(url); }; w.onmessage = e => { end(); typeof e.data === 'string' ? here() : fit(e.data); }; w.onerror = () => { end(); here(); }; } catch { here(); } return t;
 }

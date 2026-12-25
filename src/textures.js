@@ -1,7 +1,7 @@
 // Every surface is drawn here at start-up, so the street is never bare. Photographs of real asphalt, flagstones,
 // brick, stone, lawn, gravel and bark (public/data/tx-*.webp) then take the place of the drawings as they arrive.
 import * as THREE from 'three';
-import { drop } from './lean.js';
+import { drop, hand, phone } from './lean.js';
 import { hash, clamp, lerp } from './data.js';
 
 const NS = 256, noise = new Float32Array(NS * NS);
@@ -22,7 +22,7 @@ const nz = (x, y) => { // bilinear, tiles every 256
 function finish(data, w, h, srgb, aniso = 8) {
   const t = new THREE.DataTexture(data, w, h, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso;
-  if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t;
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return hand(t);
 }
 // heights 0 to 1 -> a normal map, with the height kept in alpha; tiles at the edges
 function relief(H, size, bump) {
@@ -36,6 +36,7 @@ function relief(H, size, bump) {
 }
 // fn(x, y, out) writes [r, g, b, a, height]; returns colour and normal maps
 function surface(size, fn, bump = 2, srgb = true) {
+  if (phone && size > 512) { const f = fn; size /= 4; bump /= 2; fn = (x, y, o) => f(x * 4, y * 4, o); } // only until the photograph comes
   const c = new Uint8Array(size * size * 4), H = new Float32Array(size * size), o = [0, 0, 0, 1, 0];
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     o[3] = 1; fn(x, y, o); const i = (y * size + x) * 4;
@@ -89,14 +90,14 @@ async function pixels(name, size) { // RGBA bytes, bottom row first as in the dr
   const b = await createImageBitmap(await r.blob()), w = size ?? b.width, c = document.createElement('canvas'); c.width = c.height = w;
   const g = c.getContext('2d', { willReadFrequently: true }); g.translate(0, w); g.scale(1, -1); g.drawImage(b, 0, 0, w, w); b.close(); return { d: g.getImageData(0, 0, w, w).data, w };
 }
-function swap(t, data, w) { if (t.image.width !== w) t.dispose(); t.image = { data, width: w, height: w }; t.needsUpdate = true; drop(t); }
+function swap(t, data, w) { if (t.image.width !== w) t.dispose(); t.image = { data, width: w, height: w }; t.needsUpdate = true; drop(t); hand(t); }
 async function photographs(T) {
   if (typeof createImageBitmap !== 'function') return;
-  const got = PHOTOS.map(([k, , mask]) => { const p = Promise.all([pixels('tx-' + k), pixels(`tx-${k}-h`), mask ? pixels(mask, 1024) : null]); p.catch(() => {}); return p; });
+  const S = phone ? 512 : undefined, got = []; const get = ([k, , mask]) => { const p = Promise.all([pixels('tx-' + k, S), pixels(`tx-${k}-h`, S), mask ? pixels(mask, 1024) : null]); p.catch(() => {}); return p; }; if (!phone) got.push(...PHOTOS.map(get)); // a phone reads them one after another, at half size
   for (let i = 0; i < PHOTOS.length; i++) try { // one at a time, so that a late arrival costs no visible pause
-    const [k, bump] = PHOTOS[i], [col, hgt, mask] = await got[i], w = col.w, c = new Uint8Array(col.d.buffer), H = new Float32Array(w * w); if (hgt.w !== w || mask && mask.w !== w) throw new Error(k + ': sizes differ');
+    const [k, bump] = PHOTOS[i], [col, hgt, mask] = await (got[i] ?? get(PHOTOS[i])), w = col.w, c = new Uint8Array(col.d.buffer), H = new Float32Array(w * w); if (hgt.w !== w || mask && mask.w !== w) throw new Error(k + ': sizes differ');
     for (let q = 0; q < H.length; q++) { H[q] = hgt.d[q * 4] / 255; if (mask) c[q * 4 + 3] = mask.d[q * 4]; }
-    const n = relief(H, w, bump); swap(T[k].map, c, w); swap(T[k].normal, n, w); await new Promise(f => setTimeout(f, 40));
+    got[i] = null; const n = relief(H, w, phone ? bump * w / 1024 : bump); swap(T[k].map, c, w); swap(T[k].normal, n, w); await new Promise(f => setTimeout(f, 40));
   } catch (e) { console.warn('Keeping the drawn surface:', e.message); }
 }
 
@@ -120,12 +121,12 @@ const TRADES = ['Books', 'Bakery', 'Tailor', 'Flowers', 'Coffee', 'Fishmonger', 
 const SUR = ['Hartley', 'Pemberton', 'Okafor', 'Marlowe', 'Singh', 'Ashdown', 'Kaur', 'Whitlock', 'Rahman', 'Bellamy', 'Dunmore', 'Castell', 'Yilmaz', 'Fenwick', 'Adeyemi', 'Prewett', 'Tolliver', 'Chaudhry', 'Larkin', 'Wren', 'Abbott', 'Mistry', 'Greaves', 'Osei', 'Penrose', 'Quill', 'Rossi', 'Sandhu', 'Thackray', 'Underhill', 'Vane', 'Corrigan', 'Zeller', 'Hargreave', 'Nwosu', 'Ibbotson', 'Jessop', 'Khan', 'Lovelace', 'Malik', 'Norrington', 'Demir', 'Pike', 'Rook'];
 export const SIGN = { cols: 8, rows: 85, shops: 200 };
 export function makeSigns(pubs) {
-  const c = document.createElement('canvas'); c.width = 4096; c.height = 4096; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 4096, 4096); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const c = document.createElement('canvas'); c.width = c.height = phone ? 2048 : 4096; const g = c.getContext('2d'); g.scale(c.width / 4096, c.width / 4096); g.fillStyle = '#000'; g.fillRect(0, 0, 4096, 4096); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
   const put = (i, s, f) => { g.font = f; const x = (i % 8) * 512, y = Math.floor(i / 8) * 48; const w = g.measureText(s).width; g.save(); g.translate(x + 256, y + 25); if (w > 480) g.scale(480 / w, 1); g.fillText(s, 0, 0); g.restore(); };
   const F = ['600 37px Georgia, serif', '700 33px "Gill Sans", "Gill Sans Nova", Optima, sans-serif', '500 36px Baskerville, Georgia, serif', '700 31px "Helvetica Neue", Arial, sans-serif', 'italic 600 37px Georgia, serif'];
   for (let i = 0; i < SIGN.shops; i++) { const t = TRADES[i % TRADES.length], s = SUR[Math.floor(hash(i, 51) * SUR.length)], k = hash(i, 52); let n = k < .34 ? `${s} ${t}` : k < .55 ? `${s} & ${SUR[Math.floor(hash(i, 53) * SUR.length)]}` : k < .8 ? t : `${s}’s`; const f = Math.floor(hash(i, 54) * F.length); if (f === 1 || f === 3) n = n.toUpperCase(); put(i, n, F[f]); }
   const max = 680 - SIGN.shops; pubs.slice(0, max).forEach((p, i) => put(SIGN.shops + i, p, i % 3 ? F[0] : F[2]));
-  const t = new THREE.CanvasTexture(c); t.flipY = false; t.anisotropy = 8; t.minFilter = THREE.LinearMipmapLinearFilter; t.format = THREE.RedFormat; return t;
+  const t = new THREE.CanvasTexture(c); t.flipY = false; t.anisotropy = 8; t.minFilter = THREE.LinearMipmapLinearFilter; t.format = THREE.RedFormat; t.userData.fine = true; return t;
 }
 export function textTexture(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 

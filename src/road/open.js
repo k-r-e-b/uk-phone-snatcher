@@ -1,11 +1,12 @@
 // Open ground between the houses, as open-plan.js laid it out: turns its lawns into real grass, builds the raised beds, and hands trees, seats and lamps to the systems that draw them.
 import * as THREE from 'three';
 import { shed } from '../lean.js';
+import { MAP } from '../small.js';
 import { KERB } from '../ground.js';
 import { Kerbs } from './kerb.js';
 import { groundMat } from '../ground.js';
 
-export const loadOpen = () => /[?&](bake|noopen)/.test(location.search) ? null : fetch('./data/open.json').then(r => r.ok ? r.json() : null).then(o => o && unpack(o)).catch(() => null);
+export const loadOpen = () => /[?&](bake|noopen)/.test(location.search) ? null : fetch(MAP + 'open.json').then(r => r.ok ? r.json() : null).then(o => o && unpack(o)).catch(() => null);
 // what a list holds: numbers of so many bytes, each stored as (value - low) * steps
 const TURN = 40.58, FORM = { trees: [[2, -4100, 7.8], [2, -2100, 10], 'kinds', [1, 0, 100], [1, 0, 1]], plants: ['kinds', [2, -4100, 7.8], [2, -2100, 10], [1, 0, 100], [1, 0, TURN], [1, 0, 100], [1, 0, 200]], beds: [[2, -4100, 7.8], [2, -2100, 10], [1, -1, 100], [1, 0, 10], [1, 0, 10], [1, 0, 100], [1, 0, 1]], thing: [[2, -4100, 7.8], [2, -2100, 10], [1, 0, TURN]] };
 const b64 = a => { let s = ''; for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode(...a.subarray(i, i + 8192)); return btoa(s); }, raw = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };

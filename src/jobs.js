@@ -1,3 +1,5 @@
+import { project } from './data.js';
+import { here } from './small.js';
 // Errands for a Boris bike. item: a model from the workshop, carried in the front tray.
 export const JOBS = [
   { id: 'guards', item: 'teapot', scale: .52, name: 'Tea for the guard', a: ['Jermyn Street', 51.50865, -.13675], b: ['Buckingham Palace', 51.50165, -.13985], go: 'The guard has been standing since six. Take the tea before it goes cold.', end: 'The guard cannot smile on duty. You saw the moustache move.' },
@@ -15,7 +17,7 @@ export const JOBS = [
   { id: 'pensioners', item: 'cream_tea', scale: .44, name: 'Tea for the Pensioners', a: ['Sloane Square', 51.4921, -.1580], b: ['Royal Hospital', 51.4873, -.1602], go: 'Scarlet coats, medals, and nobody has put the kettle on. Mind the jam.', end: 'One lump or two? They have earned three.' },
   { id: 'encore', item: 'bowler_hat', scale: .5, name: 'Last night at the Hall', a: ['King’s Road', 51.4880, -.1680], b: ['Royal Albert Hall', 51.50165, -.1778], go: 'The conductor has lost a hat, and the audience is already waving flags.', end: 'Hats off. Then on. Then off again.' },
   { id: 'nightshift', item: 'fish_and_chips', scale: .5, name: 'Night at the museum', a: ['Pimlico', 51.4893, -.1400], b: ['Natural History Museum', 51.4953, -.1762], go: 'The night guard says something moved in the dinosaur hall. Bring extra chips.', end: 'All bones accounted for. The chips are not.' },
-];
+].filter(j => [j.a, j.b].every(q => here(...project(q[1], q[2]))));
 // Bikes to unlock. body, trim: colours that replace the blue and the red.
 export const LIVERIES = [
   { id: 'blue', name: 'Blue and red', body: null, trim: null, why: '' },

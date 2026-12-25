@@ -2,6 +2,7 @@
 // Parts are built once and stamped into one mesh per 32 m square, so thirty styles cost no more draw calls than one.
 // With distance everything small sinks back into the wall, where the shader has already painted it; nothing pops.
 import * as THREE from 'three';
+import { phone, tiny } from '../small.js';
 import { WORN, BOARD, look, letters } from './shops.js'; import { told } from './layout.js';
 import { FIT as K } from './fit.js';
 import { U, project } from '../data.js';
@@ -22,7 +23,7 @@ function compile(id, detail, o) {
   const k = id + '|' + detail + '|' + (o ? JSON.stringify(o) : ''); let c = cache.get(k); if (c) return c; const t0 = performance.now(), m = PARTS[id] || STYLES[id.split('.')[0]]?.parts?.[id.split('.')[1]] || LIVED[id]; if (!m) throw new Error(`no part "${id}" in src/facade/parts`); const r = m.build(K, detail, { ...m.meta?.size, ...o }) || {}, P = [], N = [], C = [], S = [], I = [];
   for (const [slot, list] of Object.entries(r.parts || r)) { const sc = SLOTS[slot]; if (sc === undefined) throw new Error(`part ${id}: no slot "${slot}"`); for (const g of [list].flat(4)) { if (!g) continue; const p = g.attributes.position, n = g.attributes.normal, q = g.attributes.color, ix = g.index; const cnt = ix ? ix.count : p.count, base = S.length, win = []; for (let e = 0; e < cnt; e++) { const i = ix ? ix.getX(e) : e, x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = n.getX(i), b = n.getY(i), d = n.getZ(i); let hit = -1; // join with a corner seen just before
       for (let w = win.length - 1; w >= 0 && w >= win.length - 9; w--) { const v = win[w]; if (P[v * 3] === x && P[v * 3 + 1] === y && P[v * 3 + 2] === z && Math.abs(N[v * 3] - a) + Math.abs(N[v * 3 + 1] - b) + Math.abs(N[v * 3 + 2] - d) < .02) { hit = v; break; } } if (hit < 0) { hit = S.length; P.push(x, y, z); N.push(a, b, d); if (q) { col.setRGB(q.getX(i), q.getY(i), q.getZ(i)); col.convertLinearToSRGB(); C.push(Math.min(255, col.r * 255), Math.min(255, col.g * 255), Math.min(255, col.b * 255)); } else C.push(255, 255, 255); S.push(sc); win.push(hit); } I.push(hit); } } }
-  let lo = 1e9, hi = -1e9; for (let i = 0; i < P.length; i += 3) { if (P[i] < lo) lo = P[i]; if (P[i] > hi) hi = P[i]; } c = { n: S.length, P: new Float32Array(P), N: new Float32Array(N), C: new Uint8Array(C), S: new Int8Array(S), I: new Uint32Array(I), lo, hi }; cache.set(k, c); const ms = performance.now() - t0; stats.parts++; stats.partMs += ms; if (ms > stats.worstMs) { stats.worstMs = ms; stats.worst = k; } return c;
+  let lo = 1e9, hi = -1e9; for (let i = 0; i < P.length; i += 3) { if (P[i] < lo) lo = P[i]; if (P[i] > hi) hi = P[i]; } c = { n: S.length, P: new Float32Array(P), N: new Float32Array(N), C: new Uint8Array(C), S: new Int8Array(S), I: new (phone && S.length < 65536 ? Uint16Array : Uint32Array)(I), lo, hi }; cache.set(k, c); const ms = performance.now() - t0; stats.parts++; stats.partMs += ms; if (ms > stats.worstMs) { stats.worstMs = ms; stats.worst = k; } return c;
 }
 
 // ---------- one scratch mesh, reused by every job
@@ -94,7 +95,7 @@ export class Relief {
   shape(g, p, b, ix) { const P = new THREE.InterleavedBuffer(p, 4), B = new THREE.InterleavedBuffer(new Int8Array(b.buffer), 12); g.setAttribute('position', new THREE.InterleavedBufferAttribute(P, 3, 0)); g.setAttribute('aD', new THREE.InterleavedBufferAttribute(P, 1, 3)); g.setAttribute('normal', new THREE.InterleavedBufferAttribute(B, 3, 0, true)); g.setAttribute('aI', new THREE.InterleavedBufferAttribute(B, 1, 3)); g.setAttribute('aC', new THREE.InterleavedBufferAttribute(B, 4, 4)); g.setAttribute('aM', new THREE.InterleavedBufferAttribute(B, 4, 8)); g.setIndex(new THREE.BufferAttribute(ix, 1)); const drop = function () { this.array = new this.array.constructor(0); }; P.onUpload(drop); B.onUpload(drop); g.index.onUpload(drop); }
   add(f) { f.at(f.W / 2, at); const i = Math.floor(at.x / CELL), j = Math.floor(at.z / CELL), k = i * 8192 + j; let c = this.cells.get(k); if (!c) this.cells.set(k, c = { x: (i + .5) * CELL, z: (j + .5) * CELL, x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9, L: [], m: [null, null], d: 1e9 }); c.L.push(f); for (let q = 0; q < f.pts.length; q += 2) { const x = f.pts[q], z = f.pts[q + 1]; if (x < c.x0) c.x0 = x; if (x > c.x1) c.x1 = x; if (z < c.z0) c.z0 = z; if (z > c.z1) c.z1 = z; } }
   /** A chimney pot, standing free at x, y, z. */
-  pot(x, z, y, h, color) { const i = Math.floor(x / CELL), j = Math.floor(z / CELL), k = i * 8192 + j; let c = this.cells.get(k); if (!c) this.cells.set(k, c = { x: (i + .5) * CELL, z: (j + .5) * CELL, x0: x, x1: x, z0: z, z1: z, L: [], m: [null, null], d: 1e9 }); c.x0 = Math.min(c.x0, x); c.x1 = Math.max(c.x1, x); c.z0 = Math.min(c.z0, z); c.z1 = Math.max(c.z1, z); (c.pots ??= []).push(x, z, y, h, color); }
+  pot(x, z, y, h, color) { if (tiny) return; const i = Math.floor(x / CELL), j = Math.floor(z / CELL), k = i * 8192 + j; let c = this.cells.get(k); if (!c) this.cells.set(k, c = { x: (i + .5) * CELL, z: (j + .5) * CELL, x0: x, x1: x, z0: z, z1: z, L: [], m: [null, null], d: 1e9 }); c.x0 = Math.min(c.x0, x); c.x1 = Math.max(c.x1, x); c.z0 = Math.min(c.z0, z); c.z1 = Math.max(c.z1, z); (c.pots ??= []).push(x, z, y, h, color); }
   /** A television aerial, its pole strapped to a chimney at x, z; y its foot, h its height, a the way it points. Too thin to be seen from afar, so only the near mesh has it. */
   aerial(x, z, y, h, a) { const c = this.cells.get(Math.floor(x / CELL) * 8192 + Math.floor(z / CELL)); if (c) (c.masts ??= []).push(x, z, y, h, a); }
   /** Lays out and dresses one front, giving the list of everything on it. */
@@ -121,7 +122,7 @@ export class Relief {
   /** Places in the game where a style is used: "lat,lon,yaw,morning" lines for work/road.mjs. */
   find(id, n) { const L = []; for (const c of this.cells.values()) for (const f of c.L) if (f.main && f.plot.style.meta.id === id && f.rank < 6 && f.pave < 9) L.push(f); const o = {}; return L.filter((_, i) => i % Math.max(1, Math.floor(L.length / n)) === 0).slice(0, n).map(f => { f.at(f.W / 2, o); const d = f.pave + 1.5, [a, b] = unproject(o.x + o.nx * d + o.tx * 9, o.z + o.nz * d + o.tz * 9), yaw = (Math.atan2(-o.nx * .8 - o.tx, o.nz * .8 + o.tz) * 180 / Math.PI + 360) % 360; return `"${a.toFixed(5)},${b.toFixed(5)},${Math.round(yaw)},morning"   ${f.street || 'a small street'}, ${f.plot.district}, ${f.W.toFixed(1)} m wide, ${f.plot.H.toFixed(1)} m high`; }); }
   /** Everything round a place at once, behind the loading screen. */
-  fill(x, z) { let n = 0; while (this.update(x, z, false, 200) && n++ < 60); }
+  fill(x, z, each) { let n = 0; while (this.update(x, z, false, each ? 60 : 200) && n++ < (each ? 200 : 60)) each?.(); }
 }
 
 function reliefMat(T, signTex) {

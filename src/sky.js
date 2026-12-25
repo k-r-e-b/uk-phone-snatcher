@@ -1,6 +1,7 @@
 // Sky, sun, clouds, haze and rain. How light falls on things is in src/light/chunks.js, the finishing pass in src/light/finish.js; docs/LIGHT.md explains them. The clouds are photographs (public/data/sky-*.webp), with a drawn sky until they arrive.
 import * as THREE from 'three';
 import { U, lerp, clamp, project, hash } from './data.js';
+import { phone } from './small.js';
 import { L, HAZE } from './light/chunks.js';
 import { Town, FarShade } from './light/town.js';
 import { Finish, LOOK } from './light/finish.js';
@@ -21,6 +22,7 @@ const PAD = 16 / 4096;
 async function picture(id) {
   const r = await fetch(`./data/sky-${id}.webp`); if (!r.ok) throw new Error('sky ' + r.status); const b = await r.blob(); let im;
   try { im = await createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch { im = new Image(); im.src = URL.createObjectURL(b); await im.decode(); URL.revokeObjectURL(im.src); }
+  if (phone && im.close) { const s = await createImageBitmap(im, { premultiplyAlpha: 'none', colorSpaceConversion: 'none', resizeWidth: im.width / 2, resizeHeight: im.height / 2 }); im.close(); im = s; }
   const t = new THREE.Texture(im); t.flipY = false; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true; return t;
 }
 
@@ -71,7 +73,7 @@ export class Sky {
   }
   hang(t, k) { // light the town by the picture, then fade it in
     this.pics.delete(this.id); this.pics.set(this.id, t); for (const [i, q] of this.pics) if (this.pics.size > 2 && q.isTexture && i !== this.id) { q.dispose(); q.image.close?.(); this.pics.delete(i); }
-    this.u.tP.value = t; this.u.pic.value = 1; this.measure(t); this.tint(); this.light(); this.u.pic.value = k; this.show = k; this.at = performance.now(); this.asked = true;
+    this.u.tP.value = t; this.u.pic.value = 1; this.measure(t); if (phone) t.image.close?.(); this.tint(); this.light(); this.u.pic.value = k; this.show = k; this.at = performance.now(); this.asked = true;
   }
   /** The sky's mean colour lights whatever cannot see the sky, after a bounce or two off the walls. */
   tint() { const m = this.mean?.[this.id] || [.42, .47, .52], p = this.u.pg.value, k = Math.PI * this.t.amb * .19; L.lSky.value.set(m[0] * p.x, m[1] * p.y, m[2] * p.z).multiplyScalar(k); }
