@@ -26,6 +26,7 @@ const S = window.S = { ...busy, ...{ busy: {}, calm: { t: 299, cash: 0, bag: 0, 
 if (s === 'ride') {
   ui.screen('ride'); const loop = () => { ui.frame(S); requestAnimationFrame(loop); }; loop();
   if (c === 'pops') { const W = innerWidth, Y = innerHeight; ui.banner('Yoink!', 'iPhone 16 Pro Max. Bag it.', 'good'); ui.loot({ name: 'iPhone 16 Pro Max', value: 1199, mult: 3, x: W * .5, y: Y * .72 }); [['OI! MY PHONE!', .3, .55], ['NOT TODAY, BRUV', .72, .55, 'alert'], ['Stop! Or I shall say stop again!', .02, .5, 'police'], ['MY SLACK!', .33, .56], ['I HADN’T BACKED UP!', .97, .45]].forEach(([t, x, y, k]) => ui.bubble(t, () => [W * x, Y * y, 1], 9000, k)); }
+  if (c === 'tip') ui.banner('Unlocking 4 U', 'Ride into the green light to sell: +25%, and it’s safe', 'info');
   if (c === 'nicked') ui.banner('PCSO in pursuit', 'On foot. Bless.', 'police');
   if (c === 'cctv' || c === 'busted') ui.flash(c);
 } else ui.screen(s, s === 'end' ? window.runs[c] || base : s === 'pause' ? { phones: 7, cash: 2150, music: true } : { best: c === 'new' ? 0 : 9412, runs: c === 'new' ? 0 : 3 });

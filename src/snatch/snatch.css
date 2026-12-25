@@ -181,3 +181,8 @@
   .sn-paper { display: flex; flex-direction: column; align-self: start } .sn-paper .cols, .sn-paper footer { order: 2 } .sn-paper .pb { order: 1; align-self: flex-end; margin: -65px 12px 28px 0; font-size: 19px }
   .sn-spread > .sn-paper { padding: 12px 22px 12px } .sn-paper h1 { font-size: clamp(42px, 4.1vw, 54px); margin: 10px 0 8px } .sn-paper h1.short { font-size: clamp(64px, 7.4vw, 96px) } .sn-paper h2 { font-size: 18px } .sn-sum { margin: 10px 0; padding: 7px 14px 5px } .sn-paper .cols { font-size: 15px; line-height: 1.33 } .cols p { margin-bottom: 7px } .sn-paper footer { margin-top: 2px; font-size: 13px }
 }
+/* a tip is never worth a missed phone: down on the empty road with it */
+.sn-banner.info b { font-size: 34px } .sn-banner.info span { font-size: 16px; margin-top: 2px } .sn-banner.info > div { padding: 8px 18px 9px; max-width: 440px }
+.sn:not(.touch) .sn-banner.info { top: auto; bottom: 14px; left: 96px }
+.touch .sn-banner.info { top: auto; bottom: calc(var(--b) + 262px) } .touch .sn-banner.info b { font-size: 25px } .touch .sn-banner.info span { font-size: 15px } .touch .sn-banner.info > div { max-width: 340px; padding: 7px 14px 8px; text-wrap: balance }
+@media (max-height: 560px) and (min-width: 561px) { .touch .sn-banner.info { bottom: calc(var(--b) + 4px); left: 170px; right: 250px } }

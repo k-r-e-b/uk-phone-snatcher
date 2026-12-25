@@ -3,7 +3,7 @@
 import fs from 'node:fs'; import { open } from './chrome.mjs'; import { serve, ROOT } from './serve.mjs';
 const only = process.argv[2] || '', out = ROOT + '/work/ui'; fs.mkdirSync(out, { recursive: true });
 const SIZES = [['desk', 1280, 800, false], ['tall', 390, 844, true], ['wide', 844, 390, true]];
-const SHOTS = [['title', 'new'], ['title', 'back'], ['ride', 'busy'], ['ride', 'calm'], ['ride', 'alert'], ['ride', 'nicked'], ['ride', 'pops'], ['ride', 'cctv'], ['ride', 'busted'], ['pause', ''], ...['fair', 'busted', 'idle', 'clumsy', 'tiny', 'huge'].map(c => ['end', c])];
+const SHOTS = [['title', 'new'], ['title', 'back'], ['ride', 'busy'], ['ride', 'calm'], ['ride', 'alert'], ['ride', 'nicked'], ['ride', 'tip'], ['ride', 'pops'], ['ride', 'cctv'], ['ride', 'busted'], ['pause', ''], ...['fair', 'busted', 'idle', 'clumsy', 'tiny', 'huge'].map(c => ['end', c])];
 const SMALL = [['small', 360, 640, true], ['low', 667, 375, true]], TIGHT = [['title', 'back'], ['ride', 'nicked'], ['pause', ''], ['end', 'busted']];
 const srv = await serve(), url = `http://127.0.0.1:${srv.port}/tools/snatch-ui.html`, fails = [], notes = []; let passed = 0;
 const ok = (c, what) => { if (c) passed++; else fails.push(what); };
