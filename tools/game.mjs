@@ -3,7 +3,7 @@
 import path from 'node:path'; import fs from 'node:fs'; import { open } from './chrome.mjs'; import { serve, ROOT } from './serve.mjs';
 export async function play(o = {}) {
   const s = await serve(process.env.SITE ? path.resolve(process.env.SITE) : undefined), /* SITE=dist plays the built copy */ b = await open('about:blank', o); if (o.saved) await b.c.addInitScript(v => { if (!localStorage.getItem('london-bike')) localStorage.setItem('london-bike', v); }, JSON.stringify(o.saved)); await b.p.goto(`http://127.0.0.1:${s.port}/index.html?classic`); /* the original ride */ const t = Date.now();
-  try { await b.p.waitForFunction(() => window.LDN || document.querySelector('.err'), null, { timeout: o.wait ?? 90000 }); } catch { console.log('did not load:', b.errors.slice(0, 5)); await b.p.screenshot({ path: path.join(ROOT, 'work/fail.png') }); } b.loaded = Date.now() - t; if (!o.cold) await b.p.evaluate(() => window.LDN?.warm).catch(() => {}); if (o.land !== false) await b.p.evaluate(() => { LDN.fly = null; LDN.ui.riding(true); LDN.ui.loadEl.remove(); }).catch(() => {});
+  try { await b.p.waitForFunction(() => window.LDN || document.querySelector('.err'), null, { timeout: o.wait ?? (+process.env.WAIT || 90000) /* WAIT=300000 on a computer without a graphics card */ }); } catch { console.log('did not load:', b.errors.slice(0, 5)); await b.p.screenshot({ path: path.join(ROOT, 'work/fail.png') }); } b.loaded = Date.now() - t; if (!o.cold) await b.p.evaluate(() => window.LDN?.warm).catch(() => {}); if (o.land !== false) await b.p.evaluate(() => { LDN.fly = null; LDN.ui.riding(true); LDN.ui.loadEl.remove(); }).catch(() => {});
   return { ...b, close: async () => { await b.close(); s.close(); } };
 }
 if (process.argv[1]?.endsWith('game.mjs')) {
