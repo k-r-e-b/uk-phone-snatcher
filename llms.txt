@@ -1,0 +1,77 @@
+# Boris Bikes
+
+> A free 3D cycling game set in central London. Take a hire bike from one of 407 real docking stations and ride real streets from Chelsea to Canary Wharf in your browser.
+
+Play it: https://k-r-e-b.github.io/uk-phone-snatcher/
+Source code: https://github.com/terminum-labs/boris-bikes
+Price: free, no account, nothing to install
+Hosted by: Terminum AI (https://www.terminum.ai/)
+
+## What there is to do
+
+- See the sights from the saddle: There are 66 to ride past, from the Natural History Museum to Canary Wharf. Stop for a photograph and it goes in your album.
+- Deliver something odd: Fifteen jobs send you across town against the clock: tea for a guard, cream tea for a judge, one lost corgi. If it’s raining in London, you get wet.
+- Or go nowhere in particular: Find the 30 golden bells hidden in mews and alleys, or follow the tour of 21 startup offices. With a smart trainer or a power meter you pedal for real.
+
+## Places on the way
+
+- Albert Bridge: It is known as the Trembling Lady. Signs still ask marching troops to break step.
+- Buckingham Palace: A palace of 775 rooms at the end of The Mall.
+- Westminster: Big Ben is the bell, not the tower. It first rang in 1859.
+- Piccadilly Circus: The winged archer is Anteros, though everyone says Eros.
+- St Paul’s Cathedral: Ride up Ludgate Hill and the dome fills the end of the street.
+- Tower Bridge: Opened in 1894. The bascules still lift for tall ships.
+
+## Questions and answers
+
+### What is Boris Bikes?
+
+Boris Bikes is a free 3D cycling game set in central London. You take a hire bike from one of 407 real docking stations and ride real streets in your web browser, past 66 landmarks, with deliveries to make and golden bells to find.
+
+### Is Boris Bikes free?
+
+Yes. It is a free browser game with no account, no download and no purchases. The code is open source under the MIT licence.
+
+### What do I need to play it?
+
+A laptop or desktop computer with an up-to-date browser. The first visit loads about 50 MB, so give it a moment on a slow connection.
+
+### Does it work on a phone?
+
+It is made for a computer for now. It has touch controls and you can try it, but the city needs more memory than many phones have.
+
+### Which part of London can I ride in?
+
+About 50 square kilometres: from Chelsea and South Kensington in the west, through Westminster, Soho and the City, to Shoreditch, Limehouse and Canary Wharf in the east. East London loads as you ride towards it.
+
+### Are the streets real?
+
+Yes. Streets, buildings and trees come from OpenStreetMap and Overture Maps, and the docks from Transport for London’s open data.
+
+### What is there to do?
+
+Ride where you like, or take on 15 timed deliveries, photograph 66 sights for your album, find 30 golden bells and follow a tour of 21 real startup offices. The game opens at London’s real time and in its real weather, and you can change both in the menu for that visit.
+
+### Is it the real time and weather in London?
+
+Yes. Each ride opens at the hour it is in London, with the sun where it really stands and the weather from the latest airport report. You can choose another time or weather in the menu for that visit.
+
+### How do I steer?
+
+W pedals, A and D steer, S brakes and Shift sprints. M opens the map. The arrow keys work too.
+
+### Can I choose who rides?
+
+Not yet. You ride as Rosie, a Londoner in a mustard jacket. The other riders on this page were filmed in the game and are people you pass in its streets.
+
+### Can I use a smart trainer?
+
+Yes. Smart trainers, smart bikes, power meters and heart rate straps connect over Bluetooth in Chrome and Edge. Your watts move the bike, and you can keep the ride as a .fit file.
+
+### What is a Boris bike?
+
+It is the nickname of London’s public hire bikes, launched in 2010 when Boris Johnson was mayor. Today the scheme is called Santander Cycles. This game is independent and is not connected with it.
+
+### Who hosts Boris Bikes?
+
+Boris Bikes is hosted by Terminum AI, a cloud platform that deploys and maintains applications. It is made by Terminum Labs.

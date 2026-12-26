@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://k-r-e-b.github.io/uk-phone-snatcher/sitemap.xml
